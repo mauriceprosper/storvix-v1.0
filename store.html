@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store — Storvix</title>
+  <link rel="icon" href="https://storvix.ng/assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://storvix.ng/css/global.css">
+  <link rel="stylesheet" href="https://storvix.ng/css/store.css">
+  <!-- Paystack inline JS -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+</head>
+<body>
+<div id="storvix-toast"></div>
+
+<!-- Store unavailable screen (hidden by default) -->
+<div class="store-unavailable" id="storeUnavailable" style="display:none">
+  <div class="icon">🏪</div>
+  <h2>Store Not Available</h2>
+  <p>This store is temporarily unavailable. Please try again later.</p>
+  <a href="https://storvix.ng" class="btn btn-primary" style="text-decoration:none">Browse Storvix →</a>
+</div>
+
+<!-- Main store page -->
+<div id="storePage">
+
+  <!-- Platform bar (Lite plan only — removed for Basic+) -->
+  <div class="platform-bar" id="platformBar">
+    <div class="pb-brand">⚡ <span>Powered by</span> Storvix</div>
+    <a href="https://storvix.ng" target="_blank">Open your own store →</a>
+  </div>
+
+  <!-- Store Header -->
+  <header class="store-header">
+    <div class="store-header-inner">
+      <a href="#" class="store-brand">
+        <div class="store-logo" id="storeLogoEl">S</div>
+        <div class="store-name-block">
+          <h1 id="storeNameEl">Store</h1>
+          <p id="storeLocEl"></p>
+        </div>
+      </a>
+      <nav class="store-nav">
+        <a href="#products">Shop</a>
+        <a href="#about">About</a>
+        <a href="#" onclick="contactWhatsApp();return false;">Contact</a>
+      </nav>
+      <button class="cart-btn" onclick="openCart()" aria-label="Open cart">
+        🛒
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="store-hero">
+    <div class="store-hero-banner" id="heroBannerBg"></div>
+    <div class="store-hero-overlay"></div>
+    <div class="store-hero-inner">
+      <div class="store-hero-text">
+        <h2 id="heroStoreName">Store Name</h2>
+        <p id="heroTagline">Shop our collection</p>
+        <button class="hero-cta" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="n" id="statProdsCount">—</div><div class="l">Products</div></div>
+        </div>
+      </div>
+      <div class="hero-visual hide-mobile">
+        <div class="hero-card-mini">👗<span>Fashion</span></div>
+        <div class="hero-card-mini">👜<span>Bags</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter + Products -->
+  <div id="products">
+    <div class="filter-bar">
+      <div class="filter-bar-title">All Products</div>
+      <div class="filter-pills" id="filterPills">
+        <button class="filter-pill active" onclick="filterCategory('all',this)">All</button>
+      </div>
+    </div>
+    <div class="products-section">
+      <div class="store-product-grid" id="storeProductGrid">
+        <div style="grid-column:1/-1;padding:60px;text-align:center">
+          <div class="spinner spinner-lg" style="margin:0 auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Testimonials (Basic+) -->
+  <div class="testimonials-section" id="testimonialsSection" style="display:none">
+    <div class="testimonials-inner">
+      <h3>What our customers say</h3>
+      <div class="testimonials-grid" id="testimonialsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Store Footer -->
+  <footer class="store-footer" id="about">
+    <div class="store-footer-inner">
+      <div class="store-footer-top">
+        <div class="footer-brand">
+          <h4 id="footerStoreName">Store</h4>
+          <p id="footerAbout"></p>
+          <div class="footer-social">
+            <a id="footerIG" href="#" style="display:none" target="_blank" rel="noopener">IG</a>
+            <a id="footerTT" href="#" style="display:none" target="_blank" rel="noopener">TT</a>
+            <a id="footerTW" href="#" style="display:none" target="_blank" rel="noopener">X</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Shop</h5>
+          <ul>
+            <li><a href="#products">All Products</a></li>
+            <li><a href="#about">About Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Contact</h5>
+          <ul>
+            <li><a id="footerWA" href="#" target="_blank" rel="noopener">💬 WhatsApp Us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="store-footer-bottom">
+        <p style="font-size:0.75rem;color:#666" id="footerUrl"></p>
+        <div class="powered-by"><span>Powered by</span><a href="https://storvix.ng" target="_blank">Storvix</a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══ CART DRAWER ═══ -->
+<div class="drawer-bg" id="drawerBg"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h3>Your Cart</h3>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-summary-row"><span>Subtotal</span><span id="cartSubtotal">₦0</span></div>
+    <div class="cart-summary-row"><span>Delivery</span><span id="cartDelivery">—</span></div>
+    <div class="cart-summary-row"><span>VAT + Paystack</span><span id="cartFee">₦0</span></div>
+    <div class="cart-total-row"><span>Total</span><span id="cartTotal">₦0</span></div>
+    <button class="checkout-btn-main" onclick="openCheckout()">Proceed to Checkout →</button>
+    <div class="cart-wa-note">💬 You'll get a WhatsApp confirmation after payment</div>
+  </div>
+</div>
+
+<!-- ═══ PRODUCT DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="productDetailModal">
+  <div class="modal product-detail-modal">
+    <div class="product-modal-inner">
+      <div class="product-modal-gallery" id="modalGallery"></div>
+      <div class="product-modal-info">
+        <div class="product-modal-cat" id="modalCat"></div>
+        <div class="product-modal-name" id="modalName"></div>
+        <div class="product-modal-price" id="modalPrice"></div>
+        <div class="product-modal-desc" id="modalDesc"></div>
+        <div id="modalSizesWrap">
+          <div class="variant-label">Size</div>
+          <div class="size-opts" id="modalSizes"></div>
+        </div>
+        <div id="modalColoursWrap">
+          <div class="variant-label" style="margin-top:12px">Colour</div>
+          <div class="colour-opts" id="modalColours"></div>
+        </div>
+        <div class="qty-row" style="margin-top:16px">
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <span class="qty-num" id="modalQty">1</span>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+          <span style="font-size:0.8125rem;color:var(--muted)">units</span>
+        </div>
+        <button class="add-to-cart-btn" id="modalAddToCart" onclick="addCurrentToCart()">🛒 Add to Cart</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeProductModal()" style="width:100%;margin-top:8px;justify-content:center">← Back to shop</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHECKOUT MODAL ═══ -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal checkout-modal-wrap">
+    <div class="checkout-modal-head">
+      <h3>Checkout</h3>
+      <div class="checkout-secure">🔒 Secured by Paystack</div>
+    </div>
+    <div class="checkout-steps-bar">
+      <div class="checkout-step-dot here"></div>
+      <div class="checkout-step-dot"></div>
+      <div class="checkout-step-dot"></div>
+    </div>
+
+    <!-- Step 1: Buyer details -->
+    <div class="checkout-step active" id="cStep1">
+      <h4>Your details</h4>
+      <div class="form-group"><label class="form-label">Full name *</label><input class="form-input" type="text" id="buyerName" placeholder="Amaka Okonkwo" autocomplete="name"></div>
+      <div class="form-group"><label class="form-label">WhatsApp number *</label><input class="form-input" type="tel" id="buyerPhone" placeholder="08012345678" autocomplete="tel"><div class="form-hint">Your order confirmation is sent here</div></div>
+      <div class="form-group"><label class="form-label">Email <span class="optional">optional</span></label><input class="form-input" type="email" id="buyerEmail" placeholder="you@example.com" autocomplete="email"></div>
+      <button class="btn btn-primary btn-block" style="margin-top:8px" onclick="checkoutStep1Next()">Continue to Delivery →</button>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px;justify-content:center" onclick="closeCheckout()">← Back to cart</button>
+    </div>
+
+    <!-- Step 2: Delivery -->
+    <div class="checkout-step" id="cStep2">
+      <h4>Delivery address</h4>
+      <div class="form-group"><label class="form-label">Street address *</label><input class="form-input" type="text" id="deliveryStreet" placeholder="12 Bola Ahmed Tinubu Street" autocomplete="street-address"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">City *</label><input class="form-input" type="text" id="deliveryCity" placeholder="Lagos" autocomplete="address-level2"></div>
+        <div class="form-group">
+          <label class="form-label">State *</label>
+          <select class="form-select" id="deliveryState">
+            <option value="">Select</option>
+            <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option>
+            <option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option>
+            <option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option>
+            <option>Ekiti</option><option>Enugu</option><option>FCT</option><option>Gombe</option>
+            <option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option>
+            <option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option>
+            <option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option>
+            <option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option>
+            <option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option>
+            <option>Zamfara</option>
+          </select>
+        </div>
+      </div>
+      <button class="get-rates-btn" id="getRatesBtn" onclick="fetchDeliveryRates()">🚚 Get Delivery Rates</button>
+      <div class="delivery-rates" id="deliveryRates" style="margin-top:14px"></div>
+      <div style="display:flex;gap:8px;margin-top:18px">
+        <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="checkoutStep2Back()">← Back</button>
+        <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="checkoutStep2Next()">Continue to Payment →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Payment -->
+    <div class="checkout-step" id="cStep3">
+      <h4>Order summary</h4>
+      <div class="order-summary-list" id="orderSummary"></div>
+      <button class="paystack-pay-btn" onclick="payWithPaystack()">
+        💳 Pay with Paystack
+        <span class="paystack-logo">· Secured</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px;justify-content:center" onclick="checkoutStep3Back()">← Change delivery</button>
+    </div>
+
+    <!-- Success screen -->
+    <div class="checkout-success" id="checkoutSuccess">
+      <div class="success-ring">🎉</div>
+      <h3>Order placed!</h3>
+      <p style="color:var(--muted)">Payment confirmed. Check your WhatsApp for confirmation.</p>
+      <div class="wa-preview" style="width:100%">
+        <div class="wa-preview-head">💬 WhatsApp Confirmation</div>
+        <div class="wa-preview-bubble" id="waPreviewMsg">Sending your confirmation…</div>
+        <div class="wa-preview-time">now ✓✓</div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="closeCheckout();window.scrollTo(0,0)">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="https://storvix.ng/js/plans.js"></script>
+<script type="module" src="https://storvix.ng/js/utils.js"></script>
+<script type="module" src="https://storvix.ng/js/store.js"></script>
+</body>
+</html>

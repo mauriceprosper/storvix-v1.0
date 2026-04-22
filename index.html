@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storvix — Everything You Need to Sell Better</title>
+  <meta name="description" content="Open your online store in 10 minutes. Payments, delivery, WhatsApp notifications — built for Nigerian businesses. Powered by Paystack and Shipbubble.">
+
+  <!-- Open Graph -->
+  <meta property="og:title"       content="Storvix — Everything You Need to Sell Better">
+  <meta property="og:description" content="Open your online store in 10 minutes. Payments, delivery, WhatsApp notifications — built for Nigerian businesses.">
+  <meta property="og:image"       content="assets/og-image.png">
+  <meta property="og:url"         content="https://storvix.ng">
+  <meta property="og:type"        content="website">
+  <meta name="twitter:card"       content="summary_large_image">
+
+  <!-- Favicon -->
+  <link rel="icon" href="assets/logo.png" type="image/png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+<!-- ── Toast ─────────────────────────────────────────────────-->
+<div id="storvix-toast"></div>
+
+<!-- ── NAV ───────────────────────────────────────────────────-->
+<nav class="landing-nav" id="landingNav">
+  <a href="/" class="nav-brand">
+    <div class="nav-brand-mark">
+      <img src="assets/logo.png" alt="Storvix">
+    </div>
+    <span class="nav-brand-name">Storvix 1.0</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+
+  <div class="nav-cta">
+    <a href="auth.html" class="nav-login">Log In</a>
+    <a href="auth.html?tab=signup" class="btn btn-primary btn-sm">Open Your Store →</a>
+    <button class="nav-mobile-toggle" id="mobileMenuToggle" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#how"      onclick="closeMobileNav()">How it works</a>
+  <a href="#features" onclick="closeMobileNav()">Features</a>
+  <a href="#pricing"  onclick="closeMobileNav()">Pricing</a>
+  <a href="#faq"      onclick="closeMobileNav()">FAQ</a>
+  <a href="auth.html" class="nav-login">Log In</a>
+  <a href="auth.html?tab=signup" class="btn btn-primary">Open Your Store →</a>
+</div>
+
+<!-- ── HERO ──────────────────────────────────────────────────-->
+<section class="hero-section">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Now live in Nigeria
+    </div>
+
+    <h1 class="hero-h1">
+      Your store.<br>
+      <span class="accent">Everywhere.</span>
+    </h1>
+
+    <p class="hero-sub">
+      Open your online store in 10 minutes. Payments, delivery, WhatsApp notifications —
+      everything a Nigerian product brand needs to sell online, in one place.
+    </p>
+
+    <div class="hero-actions">
+      <a href="auth.html?tab=signup" class="hero-cta-main">
+        Start for Free — No card needed
+      </a>
+      <a href="#how" class="hero-cta-sec">
+        See how it works
+      </a>
+    </div>
+
+    <div class="hero-proof">
+      <p>Trusted by sellers across Nigeria</p>
+      <div class="hero-proof-items">
+        <div class="hero-proof-item"><span class="pi-icon">⚡</span> Live in 10 minutes</div>
+        <div class="hero-proof-item"><span class="pi-icon">💳</span> Paystack payments</div>
+        <div class="hero-proof-item"><span class="pi-icon">📦</span> Shipbubble delivery</div>
+        <div class="hero-proof-item"><span class="pi-icon">💬</span> WhatsApp alerts</div>
+        <div class="hero-proof-item"><span class="pi-icon">🇳🇬</span> Built for Nigeria</div>
+      </div>
+    </div>
+
+    <!-- Store preview card -->
+    <div class="hero-preview">
+      <div class="preview-card">
+        <div class="preview-topbar">
+          <div class="preview-dots">
+            <div class="preview-dot r"></div>
+            <div class="preview-dot y"></div>
+            <div class="preview-dot g"></div>
+          </div>
+          <div class="preview-url">
+            <span>amaka-closet</span>.storvix.ng
+          </div>
+        </div>
+        <div class="preview-body">
+          <div class="preview-product">
+            <div class="preview-product-img" style="background:#FFF0E8">👗</div>
+            <div class="preview-product-info">
+              <div class="preview-product-name">Ankara Dress</div>
+              <div class="preview-product-price">₦38,500</div>
+            </div>
+          </div>
+          <div class="preview-product">
+            <div class="preview-product-img" style="background:#F0F4FF">👜</div>
+            <div class="preview-product-info">
+              <div class="preview-product-name">Raffia Bag</div>
+              <div class="preview-product-price">₦18,000</div>
+            </div>
+          </div>
+          <div class="preview-product">
+            <div class="preview-product-img" style="background:#F0FFF4">💄</div>
+            <div class="preview-product-info">
+              <div class="preview-product-name">Glow Kit</div>
+              <div class="preview-product-price">₦12,500</div>
+            </div>
+          </div>
+          <div class="preview-product">
+            <div class="preview-product-img" style="background:#FFFBF0">💛</div>
+            <div class="preview-product-info">
+              <div class="preview-product-name">Statement Earrings</div>
+              <div class="preview-product-price">₦9,500</div>
+            </div>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <div class="preview-powered">Powered by <span>Storvix</span></div>
+          <button class="preview-cart-btn">🛒 Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── INTEGRATIONS ───────────────────────────────────────────-->
+<div class="integrations-strip">
+  <p>Integrated with</p>
+  <div class="integrations-row">
+    <div class="integration-pill">💳 Paystack</div>
+    <div class="integration-pill">📦 Shipbubble</div>
+    <div class="integration-pill">💬 SendChamp</div>
+    <div class="integration-pill">🔐 Firebase</div>
+    <div class="integration-pill">📧 Resend</div>
+    <div class="integration-pill">🌐 storvix.ng</div>
+  </div>
+</div>
+
+<!-- ── HOW IT WORKS ───────────────────────────────────────────-->
+<section id="how" class="landing-section how-section">
+  <div class="landing-section-inner">
+    <div class="section-center reveal">
+      <div class="section-label">How it works</div>
+      <h2 class="section-h2">From zero to selling<br>in 10 minutes</h2>
+    </div>
+    <div class="how-steps reveal">
+      <div class="how-step">
+        <div class="how-step-num">01</div>
+        <div class="how-step-icon">✍️</div>
+        <h3 class="how-step-title">Sign Up</h3>
+        <p class="how-step-desc">Create your account with email or Google. Pick a plan. No credit card required to get started.</p>
+        <div class="how-step-arrow">→</div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">02</div>
+        <div class="how-step-icon">🏪</div>
+        <h3 class="how-step-title">Set Up Your Store</h3>
+        <p class="how-step-desc">Choose your store name, URL, logo, brand colour, and bank account in 5 quick steps. Your store lives at yourname.storvix.ng.</p>
+        <div class="how-step-arrow">→</div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">03</div>
+        <div class="how-step-icon">📦</div>
+        <h3 class="how-step-title">Add Products</h3>
+        <p class="how-step-desc">Upload photos, set prices, add sizes and colours. Your store is live the moment you hit publish.</p>
+        <div class="how-step-arrow">→</div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">04</div>
+        <div class="how-step-icon">💰</div>
+        <h3 class="how-step-title">Get Paid</h3>
+        <p class="how-step-desc">Share your link. Buyers pay via card, bank transfer, or USSD. Money lands in your wallet the same day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ───────────────────────────────────────────────-->
+<section id="features" class="landing-section" style="background:var(--white)">
+  <div class="landing-section-inner">
+    <div class="section-center reveal">
+      <div class="section-label">Everything included</div>
+      <h2 class="section-h2">Built for how Nigerians<br>actually buy and sell</h2>
+      <p class="section-sub">No missing pieces. No third-party workarounds. Every tool you need is already here.</p>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feature-card">
+        <div class="feature-icon-wrap">💳</div>
+        <h4 class="feature-title">Paystack Checkout</h4>
+        <p class="feature-desc">Card, bank transfer, and USSD payments out of the box. Buyers pay the way they trust. Money hits your wallet instantly on confirmation.</p>
+        <span class="feature-plan fp-all">All plans</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">💬</div>
+        <h4 class="feature-title">WhatsApp Notifications</h4>
+        <p class="feature-desc">Buyers get a confirmation the moment they pay. You get alerted on every new order. Tracking links sent automatically when you ship.</p>
+        <span class="feature-plan fp-all">All plans</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">🚚</div>
+        <h4 class="feature-title">Shipbubble Delivery</h4>
+        <p class="feature-desc">Live delivery rates from GIG, Kwik, and Sendbox shown at checkout. Buyers see the cost before they pay — no arguments after.</p>
+        <span class="feature-plan fp-all">All plans</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">📊</div>
+        <h4 class="feature-title">Sales Analytics</h4>
+        <p class="feature-desc">Revenue charts, top products, order trends, and average order value — all in your dashboard. Know exactly what's selling and when.</p>
+        <span class="feature-plan fp-basic">Basic+</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">🎨</div>
+        <h4 class="feature-title">Full Store Customisation</h4>
+        <p class="feature-desc">Your colours, your logo, your brand. Remove Storvix branding. Custom banners. Your store should look like yours, not ours.</p>
+        <span class="feature-plan fp-basic">Basic+</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">💸</div>
+        <h4 class="feature-title">Wallet & Payouts</h4>
+        <p class="feature-desc">Every sale credits your Storvix wallet in real time. Request withdrawals to your bank account — processed same-day on Pro.</p>
+        <span class="feature-plan fp-all">All plans</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">🏷️</div>
+        <h4 class="feature-title">Discount Codes</h4>
+        <p class="feature-desc">Create promo codes for your buyers. Fixed amount or percentage off. Set expiry dates and usage limits. Buyers respond to discounts.</p>
+        <span class="feature-plan fp-basic">Basic+</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">🔗</div>
+        <h4 class="feature-title">Payment Links & Invoices</h4>
+        <p class="feature-desc">Create a custom payment link for any price. Generate professional invoices with your branding. Share via WhatsApp in one tap.</p>
+        <span class="feature-plan fp-basic">Basic+</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">🔔</div>
+        <h4 class="feature-title">Abandoned Cart Recovery</h4>
+        <p class="feature-desc">When a buyer doesn't complete payment, Storvix sends them a WhatsApp reminder 2 hours later. Sellers on Plus recover 15–30% of lost orders.</p>
+        <span class="feature-plan fp-plus">Plus+</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ──────────────────────────────────────────────────-->
+<div class="stats-bar">
+  <div class="stats-bar-inner reveal">
+    <div>
+      <div class="sbi-num">10<span style="font-size:1.5rem">min</span></div>
+      <div class="sbi-label">Average time to first live store</div>
+    </div>
+    <div>
+      <div class="sbi-num">₦0</div>
+      <div class="sbi-label">Cost to start — no card needed</div>
+    </div>
+    <div>
+      <div class="sbi-num">0%</div>
+      <div class="sbi-label">Commission on your sales</div>
+    </div>
+    <div>
+      <div class="sbi-num">3</div>
+      <div class="sbi-label">Couriers available at checkout</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PRICING ────────────────────────────────────────────────-->
+<section id="pricing" class="landing-section" style="background:var(--bg)">
+  <div class="pricing-section">
+    <div class="section-center reveal">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-h2">Simple pricing.<br>No surprises.</h2>
+      <p class="section-sub">Start free. Upgrade when you're ready to grow. Cancel anytime.</p>
+    </div>
+
+    <div class="billing-row reveal">
+      <span class="billing-label active" id="lblMonthly">Monthly</span>
+      <button class="billing-toggle-sw" id="billingToggle" onclick="toggleBilling()" aria-label="Toggle billing period">
+        <div class="billing-toggle-knob"></div>
+      </button>
+      <span class="billing-label" id="lblAnnual">Annual</span>
+      <span class="billing-save">2 months free</span>
+    </div>
+
+    <div class="pricing-grid reveal">
+
+      <!-- LITE -->
+      <div class="pricing-plan">
+        <div class="pp-name">Lite</div>
+        <div class="pp-price" id="pricelite">
+          <span class="currency">₦</span>2,100<span class="period">/mo</span>
+        </div>
+        <div class="pp-annual" id="annualLite"></div>
+        <p class="pp-desc">Everything you need to open your first store and make your first sale. No time limit on the free trial.</p>
+        <ul class="pp-features">
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> 1 store</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> 25 products</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Paystack checkout (card + transfer)</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Shipbubble delivery rates</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> WhatsApp notifications</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Seller wallet + payouts</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Basic discounts</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Paystack business bank account</li>
+          <li class="pp-feature"><span class="fi fi-cross">✗</span> Store customisation</li>
+          <li class="pp-feature"><span class="fi fi-cross">✗</span> Analytics</li>
+        </ul>
+        <a href="auth.html?tab=signup&plan=lite" class="pp-cta cta-ghost">Get Started →</a>
+      </div>
+
+      <!-- BASIC -->
+      <div class="pricing-plan">
+        <div class="pp-name">Basic</div>
+        <div class="pp-price" id="priceBasic">
+          <span class="currency">₦</span>4,850<span class="period">/mo</span>
+        </div>
+        <div class="pp-annual" id="annualBasic"></div>
+        <p class="pp-desc">For sellers ready to look professional. Your brand, your store — no Storvix logo in sight.</p>
+        <ul class="pp-features">
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Everything in Lite</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> 100 products</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Full store customisation</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Storvix branding removed</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> SEO tools</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Coupon codes</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Payment links + invoices</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Analytics (7d + 30d)</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Customer testimonials</li>
+          <li class="pp-feature"><span class="fi fi-cross">✗</span> Cart tracking</li>
+        </ul>
+        <a href="auth.html?tab=signup&plan=basic" class="pp-cta cta-ghost">Get Basic →</a>
+      </div>
+
+      <!-- STORVIX PLUS — POPULAR -->
+      <div class="pricing-plan popular">
+        <div class="popular-pill">MOST POPULAR</div>
+        <div class="pp-name">Storvix Plus</div>
+        <div class="pp-price" id="pricePlus">
+          <span class="currency">₦</span>9,800<span class="period">/mo</span>
+        </div>
+        <div class="pp-annual" id="annualPlus"></div>
+        <p class="pp-desc">For growing sellers running a real operation. Unlimited tools plus advanced automation.</p>
+        <ul class="pp-features">
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Everything in Basic</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> 1,000 products</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Cart tracking</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Abandoned cart recovery</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Full analytics (90-day)</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Global payments (USD, GBP+)</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> 2 staff accounts</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Same-day payouts</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Custom domain (coming soon)</li>
+        </ul>
+        <a href="auth.html?tab=signup&plan=plus" class="pp-cta cta-main">Get Plus →</a>
+      </div>
+
+      <!-- STORVIX PRO -->
+      <div class="pricing-plan">
+        <div class="pp-name" style="color:#C07800">Storvix Pro</div>
+        <div class="pp-price" id="pricePro">
+          <span class="currency">₦</span>15,600<span class="period">/mo</span>
+        </div>
+        <div class="pp-annual" id="annualPro"></div>
+        <p class="pp-desc">For high-volume sellers who need unlimited everything and dedicated support.</p>
+        <ul class="pp-features">
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Everything in Plus</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Unlimited products</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> 5 staff accounts</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Export customer data (CSV)</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Sales report downloads</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Custom .com / .ng domain</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Dedicated WhatsApp support</li>
+          <li class="pp-feature yes"><span class="fi fi-check">✓</span> Instant payouts</li>
+        </ul>
+        <a href="auth.html?tab=signup&plan=pro" class="pp-cta cta-gold">Get Pro →</a>
+      </div>
+
+    </div>
+
+    <div class="pricing-note reveal">
+      <span>✓ 14-day free trial</span>
+      <span>✓ No card during trial</span>
+      <span>✓ 0% commission on sales</span>
+      <span>✓ Cancel anytime</span>
+      <span>✓ Auto-billing via Paystack</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ───────────────────────────────────────────-->
+<section class="landing-section landing-testimonials">
+  <div class="landing-section-inner">
+    <div class="section-center reveal">
+      <div class="section-label">From our sellers</div>
+      <h2 class="section-h2">Real stores. Real results.</h2>
+    </div>
+    <div class="landing-testimonials-grid reveal">
+      <div class="landing-tcard">
+        <div class="lt-stars">★★★★★</div>
+        <p class="lt-text">"I set up my store in under 15 minutes and made my first sale the same day. The WhatsApp notification when a buyer pays is everything — my customers love it."</p>
+        <div class="lt-author">
+          <div class="lt-avatar">A</div>
+          <div>
+            <div class="lt-name">Amaka O.</div>
+            <div class="lt-biz">Amaka's Closet · Lagos Fashion</div>
+          </div>
+        </div>
+      </div>
+      <div class="landing-tcard">
+        <div class="lt-stars">★★★★★</div>
+        <p class="lt-text">"Before Storvix I was taking orders on WhatsApp and sending manual bank details. Now everything is automated. My customers pay instantly and I get notified immediately."</p>
+        <div class="lt-author">
+          <div class="lt-avatar" style="background:#D97706">T</div>
+          <div>
+            <div class="lt-name">Tunde B.</div>
+            <div class="lt-biz">TStyle Accessories · Abuja</div>
+          </div>
+        </div>
+      </div>
+      <div class="landing-tcard">
+        <div class="lt-stars">★★★★★</div>
+        <p class="lt-text">"The delivery integration is what sold me. My buyers see GIG and Kwik rates before they pay — no more arguments about delivery costs. Best ₦4,850 I spend every month."</p>
+        <div class="lt-author">
+          <div class="lt-avatar" style="background:#16A34A">C</div>
+          <div>
+            <div class="lt-name">Chidinma A.</div>
+            <div class="lt-biz">Chidi Beauty Bar · Port Harcourt</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ────────────────────────────────────────────────────-->
+<section id="faq" class="landing-section faq-section">
+  <div class="landing-section-inner">
+    <div class="section-center reveal">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-h2">Common questions</h2>
+    </div>
+    <div class="faq-list reveal">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Do I need a website or technical skills?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">None at all. Storvix handles everything — hosting, payments, delivery, notifications. You sign up, add your products, and share your store link. No coding, no domain needed unless you want one.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What is my store URL?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">Every store gets a free subdomain at yourname.storvix.ng — for example, amaka-closet.storvix.ng. Custom domains (yourname.com or yourname.ng) are available on Plus and Pro plans.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How does the free trial work?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">You get 14 days free with full access to your chosen plan. No card required during the trial. When it ends, you enter your card and the subscription starts. If you don't subscribe, your dashboard still works but your storefront shows "Store Not Available" to buyers.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How does billing work?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">After your free trial, you pay monthly or annually via Paystack. Your card is stored securely by Paystack — never by us — and charged automatically. If a payment fails, you get a 3-day grace period with WhatsApp reminders before your storefront is paused.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Does Storvix take a percentage of my sales?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">No. Storvix charges 0% commission on sales. You pay your monthly subscription and that's it. A small processing fee (₦100) is added to each buyer's order total — this is shown clearly at checkout and covers payment processing.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How quickly do I get paid?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">Money lands in your Storvix wallet the moment a buyer pays. Withdrawal processing: Lite = 24 hours · Basic = priority · Plus & Pro = same-day. Minimum withdrawal is ₦5,000, and there's a ₦100 fee per withdrawal.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What payment methods can my buyers use?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">Via Paystack: debit/credit card, bank transfer, and USSD. All major Nigerian banks supported. Plus and Pro sellers can also accept USD, GBP, and other currencies from international buyers.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What happens if I cancel or downgrade?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">Your store stays live. If you downgrade to a lower plan, products over that plan's limit are hidden from your storefront — not deleted. They come back the moment you resubscribe. You can cancel at any time from your billing tab.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────────-->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="reveal">
+    <div class="section-label" style="justify-content:center">Get started today</div>
+    <h2 class="section-h2" style="max-width:520px;margin:14px auto">Your store is<br>10 minutes away.</h2>
+    <p class="section-sub" style="text-align:center;margin:0 auto 36px">Free to start. No card. No technical skills. Just your products and your ambition.</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+      <a href="auth.html?tab=signup" class="hero-cta-main">Open Your Store Free →</a>
+      <a href="#pricing" class="hero-cta-sec">View Pricing</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────-->
+<footer class="landing-footer">
+  <div class="landing-footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="/" class="nav-brand">
+          <div class="nav-brand-mark" style="width:28px;height:28px">
+            <img src="assets/logo.png" alt="Storvix">
+          </div>
+          <span class="nav-brand-name" style="font-size:1rem">Storvix</span>
+        </a>
+        <p>Everything you need to sell online in Nigeria. Payments, delivery, WhatsApp — all in one place.</p>
+        <div class="footer-brand-pills">
+          <span class="footer-pill">💳 Paystack</span>
+          <span class="footer-pill">📦 Shipbubble</span>
+          <span class="footer-pill">💬 SendChamp</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Product</h5>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="auth.html?tab=signup">Open a store</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="https://wa.me/2347089510199" target="_blank" rel="noopener">WhatsApp Us</a></li>
+          <li><a href="mailto:usestorvix@gmail.com">Email Us</a></li>
+          <li><a href="auth.html">Seller Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Refund Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Storvix Technologies. Built in Nigeria 🇳🇬</p>
+      <p>usestorvix@gmail.com · +234 708 951 0199</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ── SCRIPTS ────────────────────────────────────────────────-->
+<script>
+  // ── Nav scroll effect ────────────────────────────────────
+  window.addEventListener('scroll', () => {
+    document.getElementById('landingNav').classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // ── Mobile menu ──────────────────────────────────────────
+  document.getElementById('mobileMenuToggle').addEventListener('click', () => {
+    document.getElementById('mobileNav').classList.toggle('open');
+  });
+  function closeMobileNav() {
+    document.getElementById('mobileNav').classList.remove('open');
+  }
+
+  // ── Billing toggle ───────────────────────────────────────
+  let isAnnual = false;
+  const PLANS = {
+    lite:  { monthly: 2100,  annual: 21000  },
+    basic: { monthly: 4850,  annual: 48500  },
+    plus:  { monthly: 9800,  annual: 98000  },
+    pro:   { monthly: 15600, annual: 156000 }
+  };
+
+  function fmt(n) {
+    return '₦' + n.toLocaleString('en-NG');
+  }
+
+  function toggleBilling() {
+    isAnnual = !isAnnual;
+    const toggle = document.getElementById('billingToggle');
+    toggle.classList.toggle('on', isAnnual);
+    document.getElementById('lblMonthly').classList.toggle('active', !isAnnual);
+    document.getElementById('lblAnnual').classList.toggle('active', isAnnual);
+
+    Object.entries(PLANS).forEach(([key, p]) => {
+      const el = document.getElementById('price' + key.charAt(0).toUpperCase() + key.slice(1));
+      const annEl = document.getElementById('annual' + key.charAt(0).toUpperCase() + key.slice(1));
+      if (!el) return;
+      if (isAnnual) {
+        const mo = Math.round(p.annual / 12);
+        el.innerHTML = `<span class="currency">₦</span>${mo.toLocaleString('en-NG')}<span class="period">/mo</span>`;
+        if (annEl) {
+          annEl.textContent = fmt(p.annual) + '/year — save ' + fmt(p.monthly * 12 - p.annual);
+          annEl.style.color = 'var(--success)';
+        }
+      } else {
+        el.innerHTML = `<span class="currency">₦</span>${p.monthly.toLocaleString('en-NG')}<span class="period">/mo</span>`;
+        if (annEl) annEl.textContent = '';
+      }
+    });
+  }
+
+  // ── FAQ accordion ────────────────────────────────────────
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  // ── Scroll reveal ────────────────────────────────────────
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── Smooth scroll for anchor links ───────────────────────
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        closeMobileNav();
+      }
+    });
+  });
+</script>
+</body>
+</html>

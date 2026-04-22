@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storvix — Dashboard</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="storvix-toast"></div>
+
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a href="index.html" class="sidebar-brand">
+        <div class="sidebar-brand-mark"><img src="assets/logo.png" alt="Storvix"></div>
+        <span class="sidebar-brand-name">Storvix</span>
+      </a>
+      <div class="store-badge" onclick="openStore()">
+        <div class="store-name" id="sideStoreName">My Store</div>
+        <div class="store-url" id="sideStoreUrl">Loading…</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="overview"     onclick="showTab('overview',this)"><span class="nav-icon">📊</span> Overview</button>
+      <button class="nav-item" data-tab="orders"      onclick="showTab('orders',this)"><span class="nav-icon">📦</span> Orders <span class="nav-badge" id="newOrderBadge" style="display:none">0</span></button>
+      <button class="nav-item" data-tab="products"    onclick="showTab('products',this)"><span class="nav-icon">🛍️</span> Products</button>
+      <button class="nav-item" data-tab="customers"   onclick="showTab('customers',this)"><span class="nav-icon">👥</span> Customers</button>
+      <button class="nav-item" data-tab="discounts"   onclick="showTab('discounts',this)"><span class="nav-icon">🏷️</span> Discounts</button>
+      <button class="nav-item" data-tab="delivery"    onclick="showTab('delivery',this)"><span class="nav-icon">🚚</span> Delivery</button>
+      <button class="nav-item" data-tab="paymentLinks" onclick="showTab('paymentLinks',this)"><span class="nav-icon">🔗</span> Payment Links</button>
+      <button class="nav-item" data-tab="analytics"   onclick="showTab('analytics',this)"><span class="nav-icon">📈</span> Analytics</button>
+      <button class="nav-item" data-tab="wallet"      onclick="showTab('wallet',this)"><span class="nav-icon">💰</span> Wallet</button>
+      <button class="nav-item" data-tab="settings"    onclick="showTab('settings',this)"><span class="nav-icon">⚙️</span> Store Settings</button>
+      <button class="nav-item" data-tab="billing"     onclick="showTab('billing',this)"><span class="nav-icon">💳</span> Plan & Billing</button>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="nav-item" onclick="openStore()"><span class="nav-icon">🏪</span> View My Store</button>
+      <button class="nav-item danger" onclick="handleLogout()"><span class="nav-icon">🚪</span> Log Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-icon show-mobile" id="mobileSidebarToggle">☰</button>
+        <div class="topbar-title" id="pageTitle">Overview</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm hide-mobile" onclick="copyStoreLink()">📋 Copy Store Link</button>
+        <div class="topbar-avatar" id="avatarEl">S</div>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- Plan status banner -->
+      <div id="planStatusBanner" style="display:none;margin-bottom:20px"></div>
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="tab-content active" id="tab-overview">
+        <div class="stats-grid stagger">
+          <div class="stat-card accent animate-fade-up">
+            <div class="stat-label">Wallet Balance</div>
+            <div class="stat-value" id="statBalance">₦0</div>
+            <div class="stat-sub">Available for withdrawal</div>
+          </div>
+          <div class="stat-card animate-fade-up">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value" id="statOrders">0</div>
+            <div class="stat-sub">All time</div>
+          </div>
+          <div class="stat-card animate-fade-up">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" id="statRevenue">₦0</div>
+            <div class="stat-sub">Gross earnings</div>
+          </div>
+          <div class="stat-card animate-fade-up">
+            <div class="stat-label">Live Products</div>
+            <div class="stat-value" id="statProducts">0</div>
+            <div class="stat-sub">In your store</div>
+          </div>
+        </div>
+        <div class="content-header">
+          <h2>Recent Orders</h2>
+          <button class="btn btn-ghost btn-sm" onclick="showTab('orders',null)">View All →</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="recentOrdersBody"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📭</div><h4>No orders yet</h4><p>Share your store link to get your first order!</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ ORDERS ══ -->
+      <div class="tab-content" id="tab-orders">
+        <div class="content-header">
+          <h2>Orders (<span id="orderCount">0</span>)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm order-filter-btn active" data-status="all"       onclick="filterOrders('all',this)">All</button>
+            <button class="btn btn-ghost btn-sm order-filter-btn" data-status="pending"    onclick="filterOrders('pending',this)">Pending</button>
+            <button class="btn btn-ghost btn-sm order-filter-btn" data-status="confirmed"  onclick="filterOrders('confirmed',this)">Confirmed</button>
+            <button class="btn btn-ghost btn-sm order-filter-btn" data-status="shipped"    onclick="filterOrders('shipped',this)">Shipped</button>
+            <button class="btn btn-ghost btn-sm order-filter-btn" data-status="delivered"  onclick="filterOrders('delivered',this)">Delivered</button>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="allOrdersBody"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📭</div><h4>No orders yet</h4></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ PRODUCTS ══ -->
+      <div class="tab-content" id="tab-products">
+        <div class="content-header">
+          <h2>Products (<span id="productCount">0</span>)</h2>
+          <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+
+      <!-- ══ CUSTOMERS ══ -->
+      <div class="tab-content" id="tab-customers">
+        <div class="content-header">
+          <h2>Customers</h2>
+          <button class="btn btn-ghost btn-sm" onclick="exportCustomers()">Export CSV</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Last Order</th></tr></thead>
+            <tbody id="customersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ DISCOUNTS ══ -->
+      <div class="tab-content" id="tab-discounts">
+        <div class="content-header">
+          <h2>Discounts & Coupons</h2>
+          <button class="btn btn-primary" onclick="openAddDiscount()">+ Create Discount</button>
+        </div>
+        <div id="discountsContent">
+          <div id="discountsList" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- ══ DELIVERY ══ -->
+      <div class="tab-content" id="tab-delivery">
+        <div class="content-header"><h2>Delivery</h2></div>
+        <div class="card" style="margin-bottom:16px">
+          <h4 style="margin-bottom:8px">📦 How delivery works on Storvix</h4>
+          <p style="font-size:0.875rem;line-height:1.7">
+            Buyers see live delivery rates from <strong>GIG Logistics, Kwik Delivery, and Sendbox</strong> at checkout and pay the courier fee directly.
+            That fee is credited to your Storvix wallet. You arrange the pickup with the courier yourself using the funds.
+          </p>
+          <p style="font-size:0.875rem;line-height:1.7;margin-top:8px">
+            When you're ready to ship an order, click <strong>Update Status → Shipped</strong> in the Orders tab and enter the tracking link. Your buyer gets a WhatsApp notification automatically.
+          </p>
+        </div>
+        <div class="content-header" style="margin-top:24px">
+          <h3>Orders ready to ship</h3>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order #</th><th>Buyer</th><th>Address</th><th>Courier</th><th>Action</th></tr></thead>
+            <tbody id="deliveryOrdersBody">
+              <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🚚</div><h4>No orders to ship</h4><p>Confirmed orders appear here.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ PAYMENT LINKS ══ -->
+      <div class="tab-content" id="tab-paymentLinks">
+        <div class="content-header">
+          <h2>Payment Links & Invoices</h2>
+          <button class="btn btn-primary" onclick="openCreateLink()">+ Create Link</button>
+        </div>
+        <div id="paymentLinksContent">
+          <div id="paymentLinksList" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- ══ ANALYTICS ══ -->
+      <div class="tab-content" id="tab-analytics">
+        <div class="content-header">
+          <h2>Analytics</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm period-btn active" onclick="setPeriod(7,this)">7d</button>
+            <button class="btn btn-ghost btn-sm period-btn" onclick="setPeriod(30,this)">30d</button>
+            <button class="btn btn-ghost btn-sm period-btn" onclick="setPeriod(90,this)">90d</button>
+          </div>
+        </div>
+        <div id="analyticsContent">
+          <div class="kpi-grid" style="margin-bottom:20px">
+            <div class="kpi-card"><div class="kpi-lbl">Revenue</div><div class="kpi-val" id="aRevenue">₦0</div><div class="kpi-delta" id="aRevDelta"></div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Orders</div><div class="kpi-val" id="aOrders">0</div><div class="kpi-delta" id="aOrdDelta"></div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Avg Order</div><div class="kpi-val" id="aAov">₦0</div><div class="kpi-delta" id="aAovDelta"></div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Delivered</div><div class="kpi-val" id="aDelivered">0</div><div class="kpi-delta" style="color:var(--muted)">Completed</div></div>
+          </div>
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <div class="card-title">Revenue Over Time</div>
+              <div class="card-sub" id="revChartSub"></div>
+              <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+            </div>
+            <div class="analytics-card">
+              <div class="card-title">Orders by Status</div>
+              <div class="chart-wrap" style="height:180px;display:flex;align-items:center;justify-content:center"><canvas id="statusChart"></canvas></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px">
+            <div class="analytics-card">
+              <div class="card-title" style="margin-bottom:14px">Top Products</div>
+              <div id="topProductsList"></div>
+            </div>
+            <div class="analytics-card">
+              <div class="card-title" style="margin-bottom:14px">Recent Activity</div>
+              <div id="activityFeed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ WALLET ══ -->
+      <div class="tab-content" id="tab-wallet">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:28px">
+          <div class="wallet-card" id="walletCard">
+            <div class="wallet-lbl">Available Balance</div>
+            <div class="wallet-bal" id="walletBalance">₦0</div>
+            <div class="wallet-sub">Min. withdrawal ₦5,000 · ₦100 fee</div>
+            <div class="wallet-meta">
+              <div><div class="wm-lbl">Total Earned</div><div class="wm-val" id="totalEarned">₦0</div></div>
+              <div><div class="wm-lbl">Withdrawn</div><div class="wm-val" id="totalWithdrawn">₦0</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h4 style="margin-bottom:16px">Request Withdrawal</h4>
+            <div class="form-group">
+              <label class="form-label">Amount (₦)</label>
+              <input class="form-input" type="number" id="withdrawAmt" placeholder="5000" min="5000">
+            </div>
+            <div style="font-size:0.8125rem;color:var(--muted);margin-bottom:14px" id="withdrawBankInfo">Loading bank details…</div>
+            <button class="btn btn-primary btn-block" id="withdrawBtn" onclick="handleWithdraw()">Request Withdrawal</button>
+          </div>
+        </div>
+        <h3 style="margin-bottom:16px">Recent Transactions</h3>
+        <div class="data-table-wrap" id="txnList"></div>
+      </div>
+
+      <!-- ══ SETTINGS ══ -->
+      <div class="tab-content" id="tab-settings">
+        <div class="settings-grid">
+          <div class="settings-section">
+            <h4>Store Details</h4>
+            <div class="form-group"><label class="form-label">Store name</label><input class="form-input" type="text" id="setStoreName"></div>
+            <div class="form-group"><label class="form-label">Tagline</label><input class="form-input" type="text" id="setTagline" maxlength="80"></div>
+            <div class="form-group"><label class="form-label">About</label><textarea class="form-textarea" id="setAbout" rows="3"></textarea></div>
+            <div class="form-group"><label class="form-label">WhatsApp number</label><input class="form-input" type="tel" id="setPhone"></div>
+            <div class="form-group"><label class="form-label">City</label><input class="form-input" type="text" id="setCity"></div>
+            <div class="form-group"><label class="form-label">Low stock alert threshold</label><input class="form-input" type="number" id="setLowStock" min="1" max="20" placeholder="3"><div class="form-hint">WhatsApp sent when stock drops to this number</div></div>
+            <div class="form-group">
+              <label class="form-label">Holiday mode</label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                <input type="checkbox" id="setHoliday" style="width:18px;height:18px;cursor:pointer">
+                <span style="font-size:0.875rem;color:var(--muted)">Pause your storefront (existing orders continue)</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <div class="settings-section" style="margin-bottom:16px">
+              <h4>Brand & Logo</h4>
+              <div class="form-group">
+                <label class="form-label">Store logo</label>
+                <label class="logo-upload" style="cursor:pointer">
+                  <input type="file" id="logoUploadSetting" accept="image/*" style="display:none">
+                  <div class="logo-preview" id="logoPreviewSetting">📷</div>
+                  <p style="font-size:0.8125rem;font-weight:600;color:var(--muted);margin:0">Click to change logo</p>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Brand colour</label>
+                <div class="colour-grid">
+                  <div class="colour-swatch selected" data-colour="#1B6EF5" style="background:#1B6EF5" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#0E0E0E" style="background:#0E0E0E" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#DC2626" style="background:#DC2626" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#D97706" style="background:#D97706" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#16A34A" style="background:#16A34A" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#7C3AED" style="background:#7C3AED" onclick="selectAccent(this)"></div>
+                </div>
+                <div class="form-group" style="margin-top:10px;margin-bottom:0">
+                  <label class="form-label" style="font-size:0.75rem">Custom colour</label>
+                  <input class="form-input" type="color" id="customColourSetting" value="#1B6EF5" style="height:40px;padding:4px;cursor:pointer">
+                </div>
+              </div>
+            </div>
+            <div class="settings-section" style="margin-bottom:16px">
+              <h4>Social Links</h4>
+              <div class="form-group"><label class="form-label">Instagram</label><input class="form-input" type="text" id="setInstagram" placeholder="@yourhandle"></div>
+              <div class="form-group"><label class="form-label">TikTok</label><input class="form-input" type="text" id="setTiktok" placeholder="@yourhandle"></div>
+              <div class="form-group"><label class="form-label">Twitter / X</label><input class="form-input" type="text" id="setTwitter" placeholder="@yourhandle"></div>
+              <div class="form-group"><label class="form-label">Facebook</label><input class="form-input" type="text" id="setFacebook" placeholder="Page name"></div>
+            </div>
+            <div class="settings-section" id="seoSection">
+              <h4>SEO Settings</h4>
+              <div class="form-group"><label class="form-label">Page title</label><input class="form-input" type="text" id="setSeoTitle" placeholder="Amaka's Closet - Fashion & Accessories" maxlength="60"></div>
+              <div class="form-group"><label class="form-label">Meta description</label><textarea class="form-textarea" id="setSeoDesc" rows="2" placeholder="Shop the latest ankara dresses, bags and accessories at Amaka's Closet." maxlength="160"></textarea></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <div style="background:var(--blue-light);border:1px solid var(--blue-mid);border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px;font-size:0.875rem;display:flex;align-items:center;justify-content:space-between">
+            <span>Store URL: <strong id="settingStoreUrl" style="color:var(--blue)"></strong></span>
+            <button class="btn btn-ghost btn-sm" onclick="copyStoreLink()">Copy</button>
+          </div>
+          <button class="btn btn-primary" id="saveSettingsBtn" onclick="saveSettings()">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- ══ BILLING ══ -->
+      <div class="tab-content" id="tab-billing">
+        <div id="currentPlanInfo"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRODUCT MODAL ═══ -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal product-modal">
+    <div class="modal-head">
+      <h3 id="productModalTitle">Add Product</h3>
+      <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="productForm">
+        <div class="form-group"><label class="form-label">Product name *</label><input class="form-input" type="text" id="pName" placeholder="e.g. Ankara Wrap Dress" required></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Price (₦) *</label><input class="form-input" type="number" id="pPrice" placeholder="35000" required min="0"></div>
+          <div class="form-group"><label class="form-label">Old price (₦) <span class="optional">optional</span></label><input class="form-input" type="number" id="pOldPrice" placeholder="45000" min="0"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Stock quantity *</label><input class="form-input" type="number" id="pStock" placeholder="10" required min="0"></div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="pCategory">
+              <option>Fashion</option><option>Bags & Accessories</option><option>Beauty</option>
+              <option>Home & Decor</option><option>Electronics</option><option>Books & Media</option>
+              <option>Health & Wellness</option><option>Gifts & Crafts</option><option>Kids & Baby</option>
+              <option>Sports</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="pDesc" rows="3" placeholder="Describe your product…"></textarea></div>
+        <div class="form-group">
+          <label class="form-label">Sizes <span class="optional">click to select</span></label>
+          <div class="chip-group">
+            <div class="chip" data-val="XS" onclick="this.classList.toggle('on')">XS</div>
+            <div class="chip" data-val="S"  onclick="this.classList.toggle('on')">S</div>
+            <div class="chip" data-val="M"  onclick="this.classList.toggle('on')">M</div>
+            <div class="chip" data-val="L"  onclick="this.classList.toggle('on')">L</div>
+            <div class="chip" data-val="XL" onclick="this.classList.toggle('on')">XL</div>
+            <div class="chip" data-val="2XL" onclick="this.classList.toggle('on')">2XL</div>
+            <div class="chip" data-val="3XL" onclick="this.classList.toggle('on')">3XL</div>
+            <div class="chip" data-val="One Size" onclick="this.classList.toggle('on')">One Size</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Colours <span class="optional">hex codes, comma-separated</span></label><input class="form-input" type="text" id="pColours" placeholder="#000000, #ffffff, #c8962a"></div>
+        <div class="form-group">
+          <label class="form-label">Images <span class="optional">up to 5</span></label>
+          <div class="img-drop-zone"><input type="file" accept="image/*" multiple onchange="previewImages(event)"><div class="drop-icon">📷</div><p>Click or drag to upload</p><small>Max 5 images · 5MB each</small></div>
+          <div class="img-previews" id="imgPreviews"></div>
+          <div class="img-previews" id="newImgPreviews"></div>
+        </div>
+        <div class="form-group" id="seoProductSection">
+          <label class="form-label">SEO title <span class="optional">Basic+</span></label>
+          <input class="form-input" type="text" id="pSeoTitle" placeholder="Ankara Wrap Dress - Amaka's Closet" maxlength="60">
+          <label class="form-label" style="margin-top:10px">SEO description <span class="optional">Basic+</span></label>
+          <textarea class="form-textarea" id="pSeoDesc" rows="2" placeholder="Beautiful ankara wrap dress..." maxlength="160"></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="pDraft" style="width:16px;height:16px">
+            <span style="font-size:0.875rem">Save as Draft (hidden from store)</span>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('productModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveProductBtn" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ORDER DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-head">
+      <h3>Order Details</h3>
+      <button class="modal-close" onclick="closeModal('orderDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="orderDetailBody"></div>
+  </div>
+</div>
+
+<!-- ═══ DISCOUNT MODAL ═══ -->
+<div class="modal-overlay" id="discountModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Create Discount</h3><button class="modal-close" onclick="closeModal('discountModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select" id="discountType">
+            <option value="percent">Percentage (% off)</option>
+            <option value="flat">Flat amount (₦ off)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Value</label>
+          <input class="form-input" type="number" id="discountValue" placeholder="10" min="1">
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Coupon code <span class="optional">optional — leave blank for automatic discount</span></label><input class="form-input" type="text" id="discountCode" placeholder="SAVE10" style="text-transform:uppercase"></div>
+      <div class="form-group"><label class="form-label">Usage limit <span class="optional">optional</span></label><input class="form-input" type="number" id="discountLimit" placeholder="Unlimited" min="1"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('discountModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDiscount()">Create Discount</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAYMENT LINK MODAL ═══ -->
+<div class="modal-overlay" id="paymentLinkModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Create Payment Link</h3><button class="modal-close" onclick="closeModal('paymentLinkModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Description *</label><input class="form-input" type="text" id="linkDesc" placeholder="e.g. Custom dress order for Chioma"></div>
+      <div class="form-group"><label class="form-label">Amount (₦) *</label><input class="form-input" type="number" id="linkAmount" placeholder="25000" min="100"></div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="linkOneTime" checked style="width:16px;height:16px">
+          <span style="font-size:0.875rem">One-time use (expires after first payment)</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('paymentLinkModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveLinkBtn" onclick="savePaymentLink()">Create Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar overlay (mobile) -->
+<div id="sidebarOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:49" onclick="document.getElementById('sidebar').classList.remove('open');this.style.display='none'"></div>
+
+<script>
+  // Mobile sidebar
+  document.getElementById('mobileSidebarToggle')?.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').style.display = 'block';
+  });
+  // Colour accent in settings
+  function selectAccent(el) {
+    document.querySelectorAll('.colour-swatch').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('customColourSetting').value = el.dataset.colour;
+  }
+</script>
+<script type="module" src="js/dashboard.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storvix — Dashboard</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="storvix-toast"></div>
+
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a href="index.html" class="sidebar-brand">
+        <div class="sidebar-brand-mark"><img src="assets/logo.png" alt="Storvix"></div>
+        <span class="sidebar-brand-name">Storvix</span>
+      </a>
+      <div class="store-badge" onclick="openStore()">
+        <div class="store-name" id="sideStoreName">My Store</div>
+        <div class="store-url" id="sideStoreUrl">Loading…</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="overview"     onclick="showTab('overview',this)"><span class="nav-icon">📊</span> Overview</button>
+      <button class="nav-item" data-tab="orders"      onclick="showTab('orders',this)"><span class="nav-icon">📦</span> Orders <span class="nav-badge" id="newOrderBadge" style="display:none">0</span></button>
+      <button class="nav-item" data-tab="products"    onclick="showTab('products',this)"><span class="nav-icon">🛍️</span> Products</button>
+      <button class="nav-item" data-tab="customers"   onclick="showTab('customers',this)"><span class="nav-icon">👥</span> Customers</button>
+      <button class="nav-item" data-tab="discounts"   onclick="showTab('discounts',this)"><span class="nav-icon">🏷️</span> Discounts</button>
+      <button class="nav-item" data-tab="delivery"    onclick="showTab('delivery',this)"><span class="nav-icon">🚚</span> Delivery</button>
+      <button class="nav-item" data-tab="paymentLinks" onclick="showTab('paymentLinks',this)"><span class="nav-icon">🔗</span> Payment Links</button>
+      <button class="nav-item" data-tab="analytics"   onclick="showTab('analytics',this)"><span class="nav-icon">📈</span> Analytics</button>
+      <button class="nav-item" data-tab="wallet"      onclick="showTab('wallet',this)"><span class="nav-icon">💰</span> Wallet</button>
+      <button class="nav-item" data-tab="settings"    onclick="showTab('settings',this)"><span class="nav-icon">⚙️</span> Store Settings</button>
+      <button class="nav-item" data-tab="billing"     onclick="showTab('billing',this)"><span class="nav-icon">💳</span> Plan & Billing</button>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="nav-item" onclick="openStore()"><span class="nav-icon">🏪</span> View My Store</button>
+      <button class="nav-item danger" onclick="handleLogout()"><span class="nav-icon">🚪</span> Log Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-icon show-mobile" id="mobileSidebarToggle">☰</button>
+        <div class="topbar-title" id="pageTitle">Overview</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm hide-mobile" onclick="copyStoreLink()">📋 Copy Store Link</button>
+        <div class="topbar-avatar" id="avatarEl">S</div>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- Plan status banner -->
+      <div id="planStatusBanner" style="display:none;margin-bottom:20px"></div>
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="tab-content active" id="tab-overview">
+        <div class="stats-grid stagger">
+          <div class="stat-card accent animate-fade-up">
+            <div class="stat-label">Wallet Balance</div>
+            <div class="stat-value" id="statBalance">₦0</div>
+            <div class="stat-sub">Available for withdrawal</div>
+          </div>
+          <div class="stat-card animate-fade-up">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value" id="statOrders">0</div>
+            <div class="stat-sub">All time</div>
+          </div>
+          <div class="stat-card animate-fade-up">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" id="statRevenue">₦0</div>
+            <div class="stat-sub">Gross earnings</div>
+          </div>
+          <div class="stat-card animate-fade-up">
+            <div class="stat-label">Live Products</div>
+            <div class="stat-value" id="statProducts">0</div>
+            <div class="stat-sub">In your store</div>
+          </div>
+        </div>
+        <div class="content-header">
+          <h2>Recent Orders</h2>
+          <button class="btn btn-ghost btn-sm" onclick="showTab('orders',null)">View All →</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="recentOrdersBody"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📭</div><h4>No orders yet</h4><p>Share your store link to get your first order!</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ ORDERS ══ -->
+      <div class="tab-content" id="tab-orders">
+        <div class="content-header">
+          <h2>Orders (<span id="orderCount">0</span>)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm order-filter-btn active" data-status="all"       onclick="filterOrders('all',this)">All</button>
+            <button class="btn btn-ghost btn-sm order-filter-btn" data-status="pending"    onclick="filterOrders('pending',this)">Pending</button>
+            <button class="btn btn-ghost btn-sm order-filter-btn" data-status="confirmed"  onclick="filterOrders('confirmed',this)">Confirmed</button>
+            <button class="btn btn-ghost btn-sm order-filter-btn" data-status="shipped"    onclick="filterOrders('shipped',this)">Shipped</button>
+            <button class="btn btn-ghost btn-sm order-filter-btn" data-status="delivered"  onclick="filterOrders('delivered',this)">Delivered</button>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="allOrdersBody"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📭</div><h4>No orders yet</h4></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ PRODUCTS ══ -->
+      <div class="tab-content" id="tab-products">
+        <div class="content-header">
+          <h2>Products (<span id="productCount">0</span>)</h2>
+          <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+
+      <!-- ══ CUSTOMERS ══ -->
+      <div class="tab-content" id="tab-customers">
+        <div class="content-header">
+          <h2>Customers</h2>
+          <button class="btn btn-ghost btn-sm" onclick="exportCustomers()">Export CSV</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Last Order</th></tr></thead>
+            <tbody id="customersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ DISCOUNTS ══ -->
+      <div class="tab-content" id="tab-discounts">
+        <div class="content-header">
+          <h2>Discounts & Coupons</h2>
+          <button class="btn btn-primary" onclick="openAddDiscount()">+ Create Discount</button>
+        </div>
+        <div id="discountsContent">
+          <div id="discountsList" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- ══ DELIVERY ══ -->
+      <div class="tab-content" id="tab-delivery">
+        <div class="content-header"><h2>Delivery</h2></div>
+        <div class="card" style="margin-bottom:16px">
+          <h4 style="margin-bottom:8px">📦 How delivery works on Storvix</h4>
+          <p style="font-size:0.875rem;line-height:1.7">
+            Buyers see live delivery rates from <strong>GIG Logistics, Kwik Delivery, and Sendbox</strong> at checkout and pay the courier fee directly.
+            That fee is credited to your Storvix wallet. You arrange the pickup with the courier yourself using the funds.
+          </p>
+          <p style="font-size:0.875rem;line-height:1.7;margin-top:8px">
+            When you're ready to ship an order, click <strong>Update Status → Shipped</strong> in the Orders tab and enter the tracking link. Your buyer gets a WhatsApp notification automatically.
+          </p>
+        </div>
+        <div class="content-header" style="margin-top:24px">
+          <h3>Orders ready to ship</h3>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order #</th><th>Buyer</th><th>Address</th><th>Courier</th><th>Action</th></tr></thead>
+            <tbody id="deliveryOrdersBody">
+              <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🚚</div><h4>No orders to ship</h4><p>Confirmed orders appear here.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ PAYMENT LINKS ══ -->
+      <div class="tab-content" id="tab-paymentLinks">
+        <div class="content-header">
+          <h2>Payment Links & Invoices</h2>
+          <button class="btn btn-primary" onclick="openCreateLink()">+ Create Link</button>
+        </div>
+        <div id="paymentLinksContent">
+          <div id="paymentLinksList" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- ══ ANALYTICS ══ -->
+      <div class="tab-content" id="tab-analytics">
+        <div class="content-header">
+          <h2>Analytics</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm period-btn active" onclick="setPeriod(7,this)">7d</button>
+            <button class="btn btn-ghost btn-sm period-btn" onclick="setPeriod(30,this)">30d</button>
+            <button class="btn btn-ghost btn-sm period-btn" onclick="setPeriod(90,this)">90d</button>
+          </div>
+        </div>
+        <div id="analyticsContent">
+          <div class="kpi-grid" style="margin-bottom:20px">
+            <div class="kpi-card"><div class="kpi-lbl">Revenue</div><div class="kpi-val" id="aRevenue">₦0</div><div class="kpi-delta" id="aRevDelta"></div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Orders</div><div class="kpi-val" id="aOrders">0</div><div class="kpi-delta" id="aOrdDelta"></div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Avg Order</div><div class="kpi-val" id="aAov">₦0</div><div class="kpi-delta" id="aAovDelta"></div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Delivered</div><div class="kpi-val" id="aDelivered">0</div><div class="kpi-delta" style="color:var(--muted)">Completed</div></div>
+          </div>
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <div class="card-title">Revenue Over Time</div>
+              <div class="card-sub" id="revChartSub"></div>
+              <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+            </div>
+            <div class="analytics-card">
+              <div class="card-title">Orders by Status</div>
+              <div class="chart-wrap" style="height:180px;display:flex;align-items:center;justify-content:center"><canvas id="statusChart"></canvas></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px">
+            <div class="analytics-card">
+              <div class="card-title" style="margin-bottom:14px">Top Products</div>
+              <div id="topProductsList"></div>
+            </div>
+            <div class="analytics-card">
+              <div class="card-title" style="margin-bottom:14px">Recent Activity</div>
+              <div id="activityFeed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ WALLET ══ -->
+      <div class="tab-content" id="tab-wallet">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:28px">
+          <div class="wallet-card" id="walletCard">
+            <div class="wallet-lbl">Available Balance</div>
+            <div class="wallet-bal" id="walletBalance">₦0</div>
+            <div class="wallet-sub">Min. withdrawal ₦5,000 · ₦100 fee</div>
+            <div class="wallet-meta">
+              <div><div class="wm-lbl">Total Earned</div><div class="wm-val" id="totalEarned">₦0</div></div>
+              <div><div class="wm-lbl">Withdrawn</div><div class="wm-val" id="totalWithdrawn">₦0</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h4 style="margin-bottom:16px">Request Withdrawal</h4>
+            <div class="form-group">
+              <label class="form-label">Amount (₦)</label>
+              <input class="form-input" type="number" id="withdrawAmt" placeholder="5000" min="5000">
+            </div>
+            <div style="font-size:0.8125rem;color:var(--muted);margin-bottom:14px" id="withdrawBankInfo">Loading bank details…</div>
+            <button class="btn btn-primary btn-block" id="withdrawBtn" onclick="handleWithdraw()">Request Withdrawal</button>
+          </div>
+        </div>
+        <h3 style="margin-bottom:16px">Recent Transactions</h3>
+        <div class="data-table-wrap" id="txnList"></div>
+      </div>
+
+      <!-- ══ SETTINGS ══ -->
+      <div class="tab-content" id="tab-settings">
+        <div class="settings-grid">
+          <div class="settings-section">
+            <h4>Store Details</h4>
+            <div class="form-group"><label class="form-label">Store name</label><input class="form-input" type="text" id="setStoreName"></div>
+            <div class="form-group"><label class="form-label">Tagline</label><input class="form-input" type="text" id="setTagline" maxlength="80"></div>
+            <div class="form-group"><label class="form-label">About</label><textarea class="form-textarea" id="setAbout" rows="3"></textarea></div>
+            <div class="form-group"><label class="form-label">WhatsApp number</label><input class="form-input" type="tel" id="setPhone"></div>
+            <div class="form-group"><label class="form-label">City</label><input class="form-input" type="text" id="setCity"></div>
+            <div class="form-group"><label class="form-label">Low stock alert threshold</label><input class="form-input" type="number" id="setLowStock" min="1" max="20" placeholder="3"><div class="form-hint">WhatsApp sent when stock drops to this number</div></div>
+            <div class="form-group">
+              <label class="form-label">Holiday mode</label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                <input type="checkbox" id="setHoliday" style="width:18px;height:18px;cursor:pointer">
+                <span style="font-size:0.875rem;color:var(--muted)">Pause your storefront (existing orders continue)</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <div class="settings-section" style="margin-bottom:16px">
+              <h4>Brand & Logo</h4>
+              <div class="form-group">
+                <label class="form-label">Store logo</label>
+                <label class="logo-upload" style="cursor:pointer">
+                  <input type="file" id="logoUploadSetting" accept="image/*" style="display:none">
+                  <div class="logo-preview" id="logoPreviewSetting">📷</div>
+                  <p style="font-size:0.8125rem;font-weight:600;color:var(--muted);margin:0">Click to change logo</p>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Brand colour</label>
+                <div class="colour-grid">
+                  <div class="colour-swatch selected" data-colour="#1B6EF5" style="background:#1B6EF5" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#0E0E0E" style="background:#0E0E0E" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#DC2626" style="background:#DC2626" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#D97706" style="background:#D97706" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#16A34A" style="background:#16A34A" onclick="selectAccent(this)"></div>
+                  <div class="colour-swatch" data-colour="#7C3AED" style="background:#7C3AED" onclick="selectAccent(this)"></div>
+                </div>
+                <div class="form-group" style="margin-top:10px;margin-bottom:0">
+                  <label class="form-label" style="font-size:0.75rem">Custom colour</label>
+                  <input class="form-input" type="color" id="customColourSetting" value="#1B6EF5" style="height:40px;padding:4px;cursor:pointer">
+                </div>
+              </div>
+            </div>
+            <div class="settings-section" style="margin-bottom:16px">
+              <h4>Social Links</h4>
+              <div class="form-group"><label class="form-label">Instagram</label><input class="form-input" type="text" id="setInstagram" placeholder="@yourhandle"></div>
+              <div class="form-group"><label class="form-label">TikTok</label><input class="form-input" type="text" id="setTiktok" placeholder="@yourhandle"></div>
+              <div class="form-group"><label class="form-label">Twitter / X</label><input class="form-input" type="text" id="setTwitter" placeholder="@yourhandle"></div>
+              <div class="form-group"><label class="form-label">Facebook</label><input class="form-input" type="text" id="setFacebook" placeholder="Page name"></div>
+            </div>
+            <div class="settings-section" id="seoSection">
+              <h4>SEO Settings</h4>
+              <div class="form-group"><label class="form-label">Page title</label><input class="form-input" type="text" id="setSeoTitle" placeholder="Amaka's Closet - Fashion & Accessories" maxlength="60"></div>
+              <div class="form-group"><label class="form-label">Meta description</label><textarea class="form-textarea" id="setSeoDesc" rows="2" placeholder="Shop the latest ankara dresses, bags and accessories at Amaka's Closet." maxlength="160"></textarea></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <div style="background:var(--blue-light);border:1px solid var(--blue-mid);border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px;font-size:0.875rem;display:flex;align-items:center;justify-content:space-between">
+            <span>Store URL: <strong id="settingStoreUrl" style="color:var(--blue)"></strong></span>
+            <button class="btn btn-ghost btn-sm" onclick="copyStoreLink()">Copy</button>
+          </div>
+          <button class="btn btn-primary" id="saveSettingsBtn" onclick="saveSettings()">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- ══ BILLING ══ -->
+      <div class="tab-content" id="tab-billing">
+        <div id="currentPlanInfo"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRODUCT MODAL ═══ -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal product-modal">
+    <div class="modal-head">
+      <h3 id="productModalTitle">Add Product</h3>
+      <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="productForm">
+        <div class="form-group"><label class="form-label">Product name *</label><input class="form-input" type="text" id="pName" placeholder="e.g. Ankara Wrap Dress" required></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Price (₦) *</label><input class="form-input" type="number" id="pPrice" placeholder="35000" required min="0"></div>
+          <div class="form-group"><label class="form-label">Old price (₦) <span class="optional">optional</span></label><input class="form-input" type="number" id="pOldPrice" placeholder="45000" min="0"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Stock quantity *</label><input class="form-input" type="number" id="pStock" placeholder="10" required min="0"></div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="pCategory">
+              <option>Fashion</option><option>Bags & Accessories</option><option>Beauty</option>
+              <option>Home & Decor</option><option>Electronics</option><option>Books & Media</option>
+              <option>Health & Wellness</option><option>Gifts & Crafts</option><option>Kids & Baby</option>
+              <option>Sports</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="pDesc" rows="3" placeholder="Describe your product…"></textarea></div>
+        <div class="form-group">
+          <label class="form-label">Sizes <span class="optional">click to select</span></label>
+          <div class="chip-group">
+            <div class="chip" data-val="XS" onclick="this.classList.toggle('on')">XS</div>
+            <div class="chip" data-val="S"  onclick="this.classList.toggle('on')">S</div>
+            <div class="chip" data-val="M"  onclick="this.classList.toggle('on')">M</div>
+            <div class="chip" data-val="L"  onclick="this.classList.toggle('on')">L</div>
+            <div class="chip" data-val="XL" onclick="this.classList.toggle('on')">XL</div>
+            <div class="chip" data-val="2XL" onclick="this.classList.toggle('on')">2XL</div>
+            <div class="chip" data-val="3XL" onclick="this.classList.toggle('on')">3XL</div>
+            <div class="chip" data-val="One Size" onclick="this.classList.toggle('on')">One Size</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Colours <span class="optional">hex codes, comma-separated</span></label><input class="form-input" type="text" id="pColours" placeholder="#000000, #ffffff, #c8962a"></div>
+        <div class="form-group">
+          <label class="form-label">Images <span class="optional">up to 5</span></label>
+          <div class="img-drop-zone"><input type="file" accept="image/*" multiple onchange="previewImages(event)"><div class="drop-icon">📷</div><p>Click or drag to upload</p><small>Max 5 images · 5MB each</small></div>
+          <div class="img-previews" id="imgPreviews"></div>
+          <div class="img-previews" id="newImgPreviews"></div>
+        </div>
+        <div class="form-group" id="seoProductSection">
+          <label class="form-label">SEO title <span class="optional">Basic+</span></label>
+          <input class="form-input" type="text" id="pSeoTitle" placeholder="Ankara Wrap Dress - Amaka's Closet" maxlength="60">
+          <label class="form-label" style="margin-top:10px">SEO description <span class="optional">Basic+</span></label>
+          <textarea class="form-textarea" id="pSeoDesc" rows="2" placeholder="Beautiful ankara wrap dress..." maxlength="160"></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="pDraft" style="width:16px;height:16px">
+            <span style="font-size:0.875rem">Save as Draft (hidden from store)</span>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('productModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveProductBtn" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ORDER DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-head">
+      <h3>Order Details</h3>
+      <button class="modal-close" onclick="closeModal('orderDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="orderDetailBody"></div>
+  </div>
+</div>
+
+<!-- ═══ DISCOUNT MODAL ═══ -->
+<div class="modal-overlay" id="discountModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Create Discount</h3><button class="modal-close" onclick="closeModal('discountModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select" id="discountType">
+            <option value="percent">Percentage (% off)</option>
+            <option value="flat">Flat amount (₦ off)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Value</label>
+          <input class="form-input" type="number" id="discountValue" placeholder="10" min="1">
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Coupon code <span class="optional">optional — leave blank for automatic discount</span></label><input class="form-input" type="text" id="discountCode" placeholder="SAVE10" style="text-transform:uppercase"></div>
+      <div class="form-group"><label class="form-label">Usage limit <span class="optional">optional</span></label><input class="form-input" type="number" id="discountLimit" placeholder="Unlimited" min="1"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('discountModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDiscount()">Create Discount</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAYMENT LINK MODAL ═══ -->
+<div class="modal-overlay" id="paymentLinkModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Create Payment Link</h3><button class="modal-close" onclick="closeModal('paymentLinkModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Description *</label><input class="form-input" type="text" id="linkDesc" placeholder="e.g. Custom dress order for Chioma"></div>
+      <div class="form-group"><label class="form-label">Amount (₦) *</label><input class="form-input" type="number" id="linkAmount" placeholder="25000" min="100"></div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="linkOneTime" checked style="width:16px;height:16px">
+          <span style="font-size:0.875rem">One-time use (expires after first payment)</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('paymentLinkModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveLinkBtn" onclick="savePaymentLink()">Create Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar overlay (mobile) -->
+<div id="sidebarOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:49" onclick="document.getElementById('sidebar').classList.remove('open');this.style.display='none'"></div>
+
+<script>
+  // Mobile sidebar
+  document.getElementById('mobileSidebarToggle')?.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').style.display = 'block';
+  });
+  // Colour accent in settings
+  function selectAccent(el) {
+    document.querySelectorAll('.colour-swatch').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('customColourSetting').value = el.dataset.colour;
+  }
+</script>
+<script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

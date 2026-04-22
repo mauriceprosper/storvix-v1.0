@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice — Storvix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:#1B6EF5;--ink:#0E0E0E;--muted:#6B6B6B;--bg:#FAF9F7;
+    --white:#FFFFFF;--card:#F5F4F1;--border:#E8E6E0;--success:#16a34a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:40px 16px}
+
+  .actions{max-width:760px;margin:0 auto 20px;display:flex;gap:12px;justify-content:flex-end}
+  .btn{padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;
+       font-family:'DM Sans',sans-serif;transition:all 0.2s;border:none}
+  .btn-outline{background:var(--white);border:1.5px solid var(--border);color:var(--ink)}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn:hover{opacity:0.85}
+
+  .invoice{background:var(--white);max-width:760px;margin:0 auto;
+           border-radius:16px;box-shadow:0 4px 40px rgba(0,0,0,0.08);overflow:hidden}
+
+  .inv-header{padding:40px;display:flex;justify-content:space-between;align-items:flex-start;
+              border-bottom:1px solid var(--border)}
+  .inv-brand{display:flex;align-items:center;gap:14px}
+  .inv-logo{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--blue)}
+  .inv-store-name{font-size:20px;font-weight:700}
+  .inv-store-sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+  .inv-title-block{text-align:right}
+  .inv-title{font-size:28px;font-weight:700;color:var(--blue);letter-spacing:-0.5px}
+  .inv-number{font-size:14px;color:var(--muted);margin-top:4px}
+  .status-badge{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12px;
+                font-weight:700;margin-top:8px;background:#dcfce7;color:#166534}
+
+  .inv-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;padding:32px 40px;
+            border-bottom:1px solid var(--border);background:var(--card)}
+  .meta-group label{font-size:11px;font-weight:700;text-transform:uppercase;
+                    letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;display:block}
+  .meta-group p{font-size:14px;font-weight:500;line-height:1.5}
+
+  .inv-items{padding:32px 40px}
+  .items-header{display:grid;grid-template-columns:1fr 80px 100px 100px;gap:16px;
+                padding-bottom:12px;border-bottom:1.5px solid var(--border);
+                font-size:11px;font-weight:700;text-transform:uppercase;
+                letter-spacing:0.08em;color:var(--muted)}
+  .item-row{display:grid;grid-template-columns:1fr 80px 100px 100px;gap:16px;
+            padding:14px 0;border-bottom:1px solid var(--border);font-size:14px;align-items:center}
+  .item-name{font-weight:500}
+  .item-variant{font-size:12px;color:var(--muted);margin-top:2px}
+  .item-row .amount{font-weight:600}
+  .text-right{text-align:right}
+
+  .inv-totals{padding:0 40px 32px;display:flex;justify-content:flex-end}
+  .totals-table{width:280px}
+  .total-row{display:flex;justify-content:space-between;padding:8px 0;
+             font-size:14px;border-bottom:1px solid var(--border)}
+  .total-row:last-child{border-bottom:none;font-size:16px;font-weight:700;
+                        padding-top:12px;color:var(--blue)}
+  .total-row.muted{color:var(--muted)}
+
+  .inv-footer{background:var(--ink);color:#888;padding:24px 40px;
+              display:flex;justify-content:space-between;align-items:center;font-size:12px}
+  .inv-footer a{color:#C5DAFD;text-decoration:none}
+  .inv-footer .brand{color:#fff;font-weight:700;font-size:14px}
+
+  .loading{text-align:center;padding:80px;color:var(--muted)}
+  .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--blue);
+           border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media print {
+    .actions{display:none}
+    body{background:white;padding:0}
+    .invoice{box-shadow:none;border-radius:0}
+  }
+  @media(max-width:600px){
+    .inv-header,.inv-meta,.inv-items,.inv-totals,.inv-footer{padding:24px}
+    .inv-meta{grid-template-columns:1fr;gap:16px}
+    .items-header,.item-row{grid-template-columns:1fr 60px 80px}
+    .items-header div:last-child,.item-row div:last-child{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="actions" id="actionBar" style="display:none">
+  <button class="btn btn-outline" onclick="window.print()">🖨️ Print</button>
+  <button class="btn btn-primary" onclick="downloadPDF()">⬇️ Download PDF</button>
+</div>
+
+<div class="invoice" id="invoice">
+  <div class="loading"><div class="spinner"></div><p>Loading invoice...</p></div>
+</div>
+
+<script type="module">
+import { db } from "./firebase-config.js";
+import { fmt, formatDate } from "./js/utils.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const params    = new URLSearchParams(window.location.search);
+const invoiceId = params.get("invoiceId");
+const orderId   = params.get("orderId");
+const sellerId  = params.get("seller");
+
+if (invoiceId || (orderId && sellerId)) {
+  loadInvoice();
+} else {
+  document.getElementById("invoice").innerHTML = `
+    <div class="loading"><p>Invalid invoice link.</p></div>
+  `;
+}
+
+async function loadInvoice() {
+  try {
+    let order, seller;
+
+    if (orderId && sellerId) {
+      const orderSnap  = await getDoc(doc(db, "sellers", sellerId, "orders", orderId));
+      const sellerSnap = await getDoc(doc(db, "sellers", sellerId));
+      if (!orderSnap.exists()) throw new Error("Order not found");
+      order  = { id: orderSnap.id, ...orderSnap.data() };
+      seller = sellerSnap.exists() ? sellerSnap.data() : {};
+    }
+
+    renderInvoice(order, seller);
+    document.getElementById("actionBar").style.display = "flex";
+  } catch (err) {
+    console.error(err);
+    document.getElementById("invoice").innerHTML = `
+      <div class="loading"><p>Invoice not found.</p></div>
+    `;
+  }
+}
+
+function renderInvoice(order, seller) {
+  const isPlusPro = ["plus","pro"].includes(seller.plan);
+  const items     = order.items || [];
+  const subtotal  = items.reduce((s,i) => s + (i.price * i.qty), 0);
+  const delivery  = order.deliveryFee || 0;
+  const fee       = 100;
+  const total     = subtotal + delivery + fee;
+
+  const itemRows = items.map(i => `
+    <div class="item-row">
+      <div>
+        <div class="item-name">${i.name}</div>
+        ${i.size||i.colour ? `<div class="item-variant">${[i.size,i.colour].filter(Boolean).join(" · ")}</div>` : ""}
+      </div>
+      <div class="text-right">${i.qty}</div>
+      <div class="text-right">${fmt(i.price)}</div>
+      <div class="text-right amount">${fmt(i.price * i.qty)}</div>
+    </div>
+  `).join("");
+
+  const issueDate  = order.createdAt
+    ? (order.createdAt.toDate ? order.createdAt.toDate() : new Date(order.createdAt))
+    : new Date();
+
+  document.getElementById("invoice").innerHTML = `
+    <div class="inv-header">
+      <div class="inv-brand">
+        ${seller.logo
+          ? `<img src="${seller.logo}" class="inv-logo" alt="${seller.storeName}">`
+          : `<div class="inv-logo" style="display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;background:${seller.brandColor||'#1B6EF5'}">${(seller.storeName||"S")[0]}</div>`}
+        <div>
+          <div class="inv-store-name">${seller.storeName || "Store"}</div>
+          <div class="inv-store-sub">${seller.city || ""} · ${seller.phone || ""}</div>
+        </div>
+      </div>
+      <div class="inv-title-block">
+        <div class="inv-title">INVOICE</div>
+        <div class="inv-number">#${order.orderNumber}</div>
+        <div class="status-badge">✓ Paid</div>
+      </div>
+    </div>
+
+    <div class="inv-meta">
+      <div class="meta-group">
+        <label>Bill To</label>
+        <p>${order.buyer?.name || "—"}<br>
+           ${order.buyer?.phone || ""}<br>
+           ${order.buyer?.email || ""}</p>
+      </div>
+      <div class="meta-group">
+        <label>Ship To</label>
+        <p>${order.buyer?.address || "—"}<br>
+           ${order.buyer?.city || ""}, ${order.buyer?.state || ""}</p>
+      </div>
+      <div class="meta-group">
+        <label>Invoice Details</label>
+        <p>Date: ${issueDate.toLocaleDateString("en-NG", {day:"numeric",month:"short",year:"numeric"})}<br>
+           Ref: ${order.paystackRef || "—"}<br>
+           Courier: ${order.courier || order.delivery?.courier || "—"}</p>
+      </div>
+    </div>
+
+    <div class="inv-items">
+      <div class="items-header">
+        <div>Item</div>
+        <div class="text-right">Qty</div>
+        <div class="text-right">Price</div>
+        <div class="text-right">Total</div>
+      </div>
+      ${itemRows}
+    </div>
+
+    <div class="inv-totals">
+      <div class="totals-table">
+        <div class="total-row muted"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
+        <div class="total-row muted"><span>Delivery</span><span>${fmt(delivery)}</span></div>
+        <div class="total-row muted"><span>VAT + Paystack</span><span>${fmt(fee)}</span></div>
+        <div class="total-row"><span>Total Paid</span><span>${fmt(total)}</span></div>
+      </div>
+    </div>
+
+    <div class="inv-footer">
+      <div>
+        <div class="brand">Thank you for your order!</div>
+        <div style="margin-top:4px">Questions? Contact <a href="mailto:${seller.email||'usestorvix@gmail.com'}">${seller.storeName}</a></div>
+      </div>
+      ${isPlusPro ? "" : `<div>Powered by <a href="https://storvix.ng" target="_blank">Storvix</a></div>`}
+    </div>
+  `;
+}
+
+window.downloadPDF = function() {
+  window.print(); // Browser print-to-PDF is the simplest approach
+};
+</script>
+</body>
+</html>

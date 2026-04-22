@@ -1,0 +1,27 @@
+{ 
+  "source": "/store/:slug", "destination": "/store.html", 
+  "version": 2,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.storvix.ng" }],
+      "destination": "https://storvix.ng/:path*",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    { "source": "/pay/:ref", "destination": "/pay.html" },
+    { "source": "/invoice/:id", "destination": "/invoice.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options",        "value": "SAMEORIGIN" },
+        { "key": "X-XSS-Protection",       "value": "1; mode=block" }
+      ]
+    }
+  ]
+}
+

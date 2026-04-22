@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storvix — Admin</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="storvix-toast"></div>
+
+<!-- Loader -->
+<div class="page-loader" id="adminLoader">
+  <div class="spinner spinner-lg"></div>
+  <p>Checking access…</p>
+</div>
+
+<div id="adminContent" class="hidden">
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-head">
+      <a href="index.html" class="admin-brand">
+        <div class="admin-brand-mark"><img src="assets/logo.png" alt="Storvix"></div>
+        <span class="admin-brand-name">Storvix</span>
+      </a>
+      <span class="admin-badge">Admin</span>
+    </div>
+    <nav class="admin-nav">
+      <button class="admin-nav-item active" data-tab="overview"     onclick="showAdminTab('overview',this)"><span class="nav-icon">📊</span> Overview</button>
+      <button class="admin-nav-item" data-tab="sellers"      onclick="showAdminTab('sellers',this)"><span class="nav-icon">🏪</span> Sellers</button>
+      <button class="admin-nav-item" data-tab="orders"       onclick="showAdminTab('orders',this)"><span class="nav-icon">📦</span> All Orders</button>
+      <button class="admin-nav-item" data-tab="withdrawals"  onclick="showAdminTab('withdrawals',this)"><span class="nav-icon">💸</span> Withdrawals</button>
+      <button class="admin-nav-item" data-tab="settings"     onclick="showAdminTab('settings',this)"><span class="nav-icon">⚙️</span> Settings</button>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <div style="font-size:0.75rem;color:#666;padding:8px 11px;word-break:break-all" id="adminEmail"></div>
+      <button class="admin-nav-item logout" onclick="adminLogout()"><span class="nav-icon">🚪</span> Log Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="admin-topbar-title" id="adminTopbarTitle">Overview</div>
+      <span class="admin-role-badge">⚡ Platform Owner</span>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="admin-tab-content active" id="adminTab-overview">
+        <div class="admin-stats-grid stagger">
+          <div class="admin-stat-card highlight animate-fade-up">
+            <div class="asc-label">Platform GMV</div>
+            <div class="asc-value" id="statPlatformGMV">₦0</div>
+            <div class="asc-sub">Total revenue processed</div>
+          </div>
+          <div class="admin-stat-card animate-fade-up">
+            <div class="asc-label">Total Sellers</div>
+            <div class="asc-value" id="statTotalSellers">0</div>
+            <div class="asc-sub">Registered stores</div>
+          </div>
+          <div class="admin-stat-card animate-fade-up">
+            <div class="asc-label">Total Orders</div>
+            <div class="asc-value" id="statTotalOrders">0</div>
+            <div class="asc-sub">All time</div>
+          </div>
+          <div class="admin-stat-card animate-fade-up">
+            <div class="asc-label">Pending Payouts</div>
+            <div class="asc-value" id="statPendingPayouts">0</div>
+            <div class="asc-sub" id="statPendingAmt">₦0 total</div>
+          </div>
+        </div>
+
+        <div class="admin-chart-card">
+          <div class="admin-chart-head">
+            <div>
+              <div class="admin-chart-title">Platform GMV — Last 30 Days</div>
+              <div class="admin-chart-sub">Daily revenue across all sellers</div>
+            </div>
+          </div>
+          <div class="admin-chart-wrap"><canvas id="gmvChart"></canvas></div>
+        </div>
+
+        <div class="admin-overview-grid">
+          <div class="admin-panel-card">
+            <div class="admin-panel-head">
+              <h4>Top Sellers</h4>
+              <button class="btn btn-ghost btn-sm" onclick="showAdminTab('sellers',document.querySelector('[data-tab=sellers]'))">View all</button>
+            </div>
+            <div class="top-sellers-list" id="topSellersList"></div>
+          </div>
+          <div class="admin-panel-card">
+            <div class="admin-panel-head">
+              <h4>Pending Payouts</h4>
+              <button class="btn btn-ghost btn-sm" onclick="showAdminTab('withdrawals',document.querySelector('[data-tab=withdrawals]'))">View all</button>
+            </div>
+            <div class="pending-payouts-list" id="pendingPayoutsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SELLERS ══ -->
+      <div class="admin-tab-content" id="adminTab-sellers">
+        <div class="admin-table-card">
+          <div class="admin-table-toolbar">
+            <div class="table-search" style="max-width:320px;flex:1">
+              <span class="table-search-icon">🔍</span>
+              <input type="text" placeholder="Search sellers…" oninput="searchSellers(this.value)">
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="admin-table">
+              <thead><tr><th>Store</th><th>Owner</th><th>Email</th><th>Plan</th><th>Status</th><th>Wallet</th><th>Joined</th></tr></thead>
+              <tbody id="sellersBody"><tr><td colspan="7"><div class="empty-state"><div class="spinner"></div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ALL ORDERS ══ -->
+      <div class="admin-tab-content" id="adminTab-orders">
+        <div class="admin-table-card">
+          <div class="admin-table-toolbar">
+            <div class="table-search" style="max-width:280px;flex:1">
+              <span class="table-search-icon">🔍</span>
+              <input type="text" placeholder="Search orders…" oninput="searchAdminOrders(this.value)">
+            </div>
+            <select class="admin-filter-select" onchange="filterAdminOrders(this.value)">
+              <option value="all">All status</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="admin-table">
+              <thead><tr><th>Order #</th><th>Store</th><th>Buyer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="allOrdersBody"><tr><td colspan="6"><div class="empty-state"><div class="spinner"></div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ WITHDRAWALS ══ -->
+      <div class="admin-tab-content" id="adminTab-withdrawals">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+          <h2 style="font-family:var(--font-display)">Withdrawals</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="filterWithdrawals('all')">All</button>
+            <button class="btn btn-ghost btn-sm" onclick="filterWithdrawals('pending')">Pending</button>
+            <button class="btn btn-ghost btn-sm" onclick="filterWithdrawals('processing')">Processing</button>
+            <button class="btn btn-ghost btn-sm" onclick="filterWithdrawals('paid')">Paid</button>
+          </div>
+        </div>
+        <div id="withdrawalsList" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <!-- ══ SETTINGS ══ -->
+      <div class="admin-tab-content" id="adminTab-settings">
+        <div class="admin-settings-grid">
+          <div class="admin-settings-card">
+            <h4>Paystack Webhook URLs</h4>
+            <p style="font-size:0.875rem;color:var(--muted);margin-bottom:16px">Paste these in Paystack Dashboard → Settings → API Keys & Webhooks.</p>
+            <div class="webhook-url-box">
+              <div class="webhook-url-text">https://europe-west1-storvix-95bc8.cloudfunctions.net/paystackWebhook</div>
+              <button class="btn btn-ghost btn-sm" onclick="copyWebhookUrl('https://europe-west1-storvix-95bc8.cloudfunctions.net/paystackWebhook')">Copy</button>
+            </div>
+            <div class="webhook-url-box">
+              <div class="webhook-url-text">https://europe-west1-storvix-95bc8.cloudfunctions.net/subscriptionWebhook</div>
+              <button class="btn btn-ghost btn-sm" onclick="copyWebhookUrl('https://europe-west1-storvix-95bc8.cloudfunctions.net/subscriptionWebhook')">Copy</button>
+            </div>
+            <div class="webhook-instructions">
+              <p>In Paystack, select events: <code>charge.success</code>, <code>transfer.success</code>, <code>transfer.failed</code>, <code>invoice.payment_success</code>, <code>invoice.payment_failed</code>, <code>customer.subscription.disable</code></p>
+            </div>
+          </div>
+          <div class="admin-settings-card">
+            <h4>Platform Info</h4>
+            <div class="form-group">
+              <label class="form-label">Support WhatsApp</label>
+              <input class="form-input" type="text" value="+234 708 951 0199" readonly style="background:var(--card)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Support Email</label>
+              <input class="form-input" type="text" value="usestorvix@gmail.com" readonly style="background:var(--card)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Firebase Project</label>
+              <input class="form-input" type="text" value="storvix-95bc8" readonly style="background:var(--card)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Railway Server</label>
+              <input class="form-input" type="text" value="storvix-v10-production.up.railway.app" readonly style="background:var(--card)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ SELLER DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="sellerDetailModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head">
+      <h3>Seller Details</h3>
+      <button class="modal-close" onclick="closeModal('sellerDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="sellerDetailBody"></div>
+  </div>
+</div>
+
+<!-- ═══ PAYOUT CONFIRM MODAL ═══ -->
+<div class="modal-overlay" id="payoutConfirmModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Confirm Payout</h3>
+      <button class="modal-close" onclick="closeModal('payoutConfirmModal')">✕</button>
+    </div>
+    <div class="modal-body" id="payoutConfirmBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('payoutConfirmModal')">Cancel</button>
+      <button class="btn btn-primary" id="confirmPayoutBtn">Confirm & Pay</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storvix — Set Up Your Store</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div id="storvix-toast"></div>
+
+<div class="onboard-page" id="onboardMain" style="display:none">
+
+  <!-- Topbar -->
+  <div class="onboard-topbar">
+    <a href="index.html" class="onboard-brand">
+      <img src="assets/logo.png" alt="Storvix" style="height:28px">
+      <span>Storvix</span>
+    </a>
+    <span class="onboard-step-text" id="stepText">Step 1 of 5</span>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="onboard-progress">
+    <div class="onboard-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <!-- Steps -->
+  <div class="onboard-main">
+
+    <!-- STEP 1: Business Basics -->
+    <div class="onboard-step" id="step1">
+      <div class="onboard-step-num">Step 1 — Business Basics</div>
+      <h1 class="onboard-step-title">Tell us about<br><em>your business.</em></h1>
+      <p class="onboard-step-sub">This information appears on your store. You can change it later.</p>
+
+      <div class="form-group">
+        <label class="form-label">Your full name</label>
+        <input class="form-input" type="text" id="ownerName" placeholder="Amaka Okonkwo" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Store / Business name</label>
+        <input class="form-input" type="text" id="storeName" placeholder="Amaka's Closet">
+      </div>
+      <div class="form-group">
+        <label class="form-label">What do you sell? <span class="optional">(pick all that apply)</span></label>
+        <div class="cat-chips">
+          <div class="cat-chip" data-cat="Fashion">👗 Fashion</div>
+          <div class="cat-chip" data-cat="Bags & Accessories">👜 Bags & Accessories</div>
+          <div class="cat-chip" data-cat="Beauty">💄 Beauty</div>
+          <div class="cat-chip" data-cat="Home & Decor">🏡 Home & Decor</div>
+          <div class="cat-chip" data-cat="Electronics">💻 Electronics</div>
+          <div class="cat-chip" data-cat="Books & Media">📚 Books & Media</div>
+          <div class="cat-chip" data-cat="Health & Wellness">🌿 Health & Wellness</div>
+          <div class="cat-chip" data-cat="Gifts & Crafts">🎁 Gifts & Crafts</div>
+          <div class="cat-chip" data-cat="Kids & Baby">🧸 Kids & Baby</div>
+          <div class="cat-chip" data-cat="Sports">⚽ Sports</div>
+          <div class="cat-chip" data-cat="Other">📦 Other</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input class="form-input" type="text" id="storeCity" placeholder="Lagos">
+        </div>
+        <div class="form-group">
+          <label class="form-label">State</label>
+          <select class="form-select" id="storeState">
+            <option value="">Select state</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">WhatsApp number <span class="optional">(buyers contact you here)</span></label>
+        <input class="form-input" type="tel" id="storePhone" placeholder="08012345678">
+      </div>
+
+      <div class="onboard-nav">
+        <span></span>
+        <button class="btn btn-primary" onclick="step1Next()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Store URL -->
+    <div class="onboard-step" id="step2">
+      <div class="onboard-step-num">Step 2 — Store URL</div>
+      <h1 class="onboard-step-title">Choose your<br><em>store address.</em></h1>
+      <p class="onboard-step-sub">This is the link you'll share with buyers. Keep it short and memorable.</p>
+
+      <div class="form-group">
+        <label class="form-label">Store URL</label>
+        <div class="slug-field">
+          <div class="slug-prefix">storvix.ng/</div>
+          <input class="slug-input" type="text" id="slugInput" placeholder="amaka-closet" autocomplete="off" spellcheck="false">
+          <div class="slug-status" id="slugStatus"></div>
+        </div>
+        <div class="form-hint" style="margin-top:6px">Preview: <strong id="slugPreview" style="color:var(--blue)">amaka-closet.storvix.ng</strong></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Store tagline <span class="optional">optional</span></label>
+        <input class="form-input" type="text" id="storeTagline" placeholder="e.g. Ankara, aso-ebi & more" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label class="form-label">About your store <span class="optional">optional</span></label>
+        <textarea class="form-textarea" id="storeAbout" placeholder="Tell buyers a little about what you sell and your story…" rows="3"></textarea>
+      </div>
+
+      <div class="onboard-nav">
+        <button class="btn btn-ghost" onclick="step2Back()">← Back</button>
+        <button class="btn btn-primary" onclick="step2Next()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Branding -->
+    <div class="onboard-step" id="step3">
+      <div class="onboard-step-num">Step 3 — Branding</div>
+      <h1 class="onboard-step-title">Make it look<br><em>like yours.</em></h1>
+      <p class="onboard-step-sub">Your logo and brand colour appear across your entire storefront.</p>
+
+      <div class="form-group">
+        <label class="form-label">Store logo</label>
+        <div class="logo-upload">
+          <input type="file" id="logoInput" accept="image/*">
+          <div class="logo-preview" id="logoPreview">📷</div>
+          <p style="font-size:0.875rem;font-weight:600;color:var(--muted);margin:0">Click to upload your logo</p>
+          <small style="color:var(--dim)">PNG or JPG · Max 2MB · Recommended: square</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Brand colour</label>
+        <div class="colour-grid" style="margin-top:8px">
+          <div class="colour-swatch selected" data-colour="#1B6EF5" style="background:#1B6EF5"></div>
+          <div class="colour-swatch" data-colour="#0E0E0E" style="background:#0E0E0E"></div>
+          <div class="colour-swatch" data-colour="#DC2626" style="background:#DC2626"></div>
+          <div class="colour-swatch" data-colour="#D97706" style="background:#D97706"></div>
+          <div class="colour-swatch" data-colour="#16A34A" style="background:#16A34A"></div>
+          <div class="colour-swatch" data-colour="#7C3AED" style="background:#7C3AED"></div>
+          <div class="colour-swatch" data-colour="#BE185D" style="background:#BE185D"></div>
+          <div class="colour-swatch colour-custom" data-colour="#C07800" title="Custom colour">
+            <input type="color" id="customColour" value="#1B6EF5">
+            ✏️
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <div id="colourPreview" style="width:28px;height:28px;border-radius:50%;background:#1B6EF5;border:2px solid var(--border)"></div>
+          <span style="font-size:0.8125rem;color:var(--muted)">Selected colour</span>
+        </div>
+      </div>
+
+      <div class="onboard-nav">
+        <button class="btn btn-ghost" onclick="step3Back()">← Back</button>
+        <button class="btn btn-primary" onclick="step3Next()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Bank Account -->
+    <div class="onboard-step" id="step4">
+      <div class="onboard-step-num">Step 4 — Get Paid</div>
+      <h1 class="onboard-step-title">Where should we<br><em>send your money?</em></h1>
+      <p class="onboard-step-sub">Your bank account for payouts. We verify it before saving so there are no surprises.</p>
+
+      <div class="form-group">
+        <label class="form-label">Bank</label>
+        <select class="form-select" id="bankSelect">
+          <option value="">Select your bank</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Account number</label>
+        <div class="bank-verify-row">
+          <div class="form-group" style="margin:0">
+            <input class="form-input" type="text" id="accountNumber" placeholder="0123456789" maxlength="10" inputmode="numeric" pattern="[0-9]*">
+          </div>
+          <button class="btn btn-primary bank-verify-btn" id="verifyBtn" onclick="verifyAccount()">Verify →</button>
+        </div>
+        <div class="form-hint" style="margin-top:6px">We'll verify with Paystack that this account exists before saving.</div>
+        <div class="verified-name" id="verifiedName"></div>
+      </div>
+
+      <div class="form-group" style="display:none">
+        <input type="hidden" id="accountHolderName">
+      </div>
+
+      <div class="onboard-nav">
+        <button class="btn btn-ghost" onclick="step4Back()">← Back</button>
+        <button class="btn btn-primary" id="step4NextBtn" onclick="step4Next()">Save & Go Live →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Go Live -->
+    <div class="onboard-step" id="step5">
+      <div class="go-live-card">
+        <div class="go-live-icon">🎉</div>
+        <h2 style="font-family:var(--font-display);font-size:1.75rem;margin-bottom:8px">Your store is live!</h2>
+        <p style="color:var(--muted);font-size:0.9375rem;margin-bottom:20px">Share your store link and start selling. Your 14-day free trial has started.</p>
+        <div class="store-url-copy" onclick="copyStoreLinkOnboard()">
+          <span class="url-text" id="liveStoreUrl">loading…</span>
+          <span class="copy-hint">📋 Copy link</span>
+        </div>
+        <div class="checklist">
+          <div class="checklist-item">
+            <div class="checklist-dot">✓</div>
+            <span>Store created and live at your URL</span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-dot">✓</div>
+            <span>Paystack payments ready to accept</span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-dot">✓</div>
+            <span>Bank account verified for payouts</span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-dot">⚡</div>
+            <span>14-day free trial active — no card needed</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="goToDashboard()" style="font-size:1rem;padding:14px">
+        Go to My Dashboard →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script type="module" src="js/onboarding.js"></script>
+</body>
+</html>

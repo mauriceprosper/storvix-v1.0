@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pay — Storvix</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/store.css">
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    body { background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+    .pay-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-xl); max-width: 440px; width: 100%; padding: 36px; box-shadow: var(--shadow-xl); }
+    .pay-store-header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .pay-logo { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800; color: #fff; flex-shrink: 0; overflow: hidden; }
+    .pay-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .pay-store-name { font-weight: 800; font-size: 1rem; }
+    .pay-store-sub  { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .pay-amount { text-align: center; margin: 24px 0; }
+    .pay-amount .currency { font-size: 1.5rem; vertical-align: super; color: var(--muted); }
+    .pay-amount .amount   { font-family: var(--font-display); font-size: 3.5rem; font-weight: 700; line-height: 1; }
+    .pay-desc { text-align: center; font-size: 0.9375rem; color: var(--muted); margin-bottom: 28px; padding: 12px 16px; background: var(--card); border-radius: var(--r-md); }
+    .pay-success { text-align: center; display: none; }
+    .pay-success.show { display: block; animation: fadeUp 0.4s ease; }
+    .pay-success .success-icon { font-size: 3.5rem; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+<div id="storvix-toast"></div>
+
+<div class="pay-card" id="payCard">
+  <!-- Loading -->
+  <div id="payLoading" style="text-align:center;padding:40px 0">
+    <div class="spinner" style="margin:0 auto 12px"></div>
+    <p style="color:var(--muted)">Loading payment details…</p>
+  </div>
+
+  <!-- Content (hidden until loaded) -->
+  <div id="payContent" style="display:none">
+    <div class="pay-store-header">
+      <div class="pay-logo" id="payLogo">S</div>
+      <div>
+        <div class="pay-store-name" id="payStoreName">Store</div>
+        <div class="pay-store-sub">Storvix Payment</div>
+      </div>
+    </div>
+
+    <div class="pay-amount">
+      <span class="currency">₦</span><span class="amount" id="payAmount">0</span>
+    </div>
+    <div class="pay-desc" id="payDesc">Payment</div>
+
+    <div class="form-group">
+      <label class="form-label">Your name *</label>
+      <input class="form-input" type="text" id="payBuyerName" placeholder="Amaka Okonkwo" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">WhatsApp number *</label>
+      <input class="form-input" type="tel" id="payBuyerPhone" placeholder="08012345678" autocomplete="tel">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email <span class="optional">optional</span></label>
+      <input class="form-input" type="email" id="payBuyerEmail" placeholder="you@example.com" autocomplete="email">
+    </div>
+
+    <button class="btn btn-primary btn-block" id="payBtn" onclick="initiatePayment()" style="padding:14px;font-size:1rem;margin-top:6px">
+      💳 Pay Now
+    </button>
+    <p style="text-align:center;font-size:0.75rem;color:var(--muted);margin-top:10px">🔒 Secured by Paystack</p>
+  </div>
+
+  <!-- Invalid/expired link -->
+  <div id="payInvalid" style="display:none;text-align:center;padding:24px 0">
+    <div style="font-size:3rem;margin-bottom:14px">❌</div>
+    <h3 style="font-family:var(--font-display);margin-bottom:8px" id="payInvalidTitle">Link not found</h3>
+    <p style="color:var(--muted)" id="payInvalidMsg">This payment link is invalid or has expired.</p>
+    <a href="index.html" class="btn btn-ghost btn-sm" style="margin-top:14px;text-decoration:none">Go to Storvix</a>
+  </div>
+
+  <!-- Success -->
+  <div class="pay-success" id="paySuccess">
+    <div class="success-icon">🎉</div>
+    <h2 style="font-family:var(--font-display);margin-bottom:8px">Payment received!</h2>
+    <p style="color:var(--muted);margin-bottom:16px">Your payment has been confirmed. Check your WhatsApp for a receipt.</p>
+    <div style="background:#075E54;border-radius:var(--r-md);padding:14px;text-align:left;margin-bottom:20px">
+      <div style="color:#25D366;font-size:0.8125rem;font-weight:700;margin-bottom:8px">💬 WhatsApp Confirmation</div>
+      <div style="background:#DCF8C6;border-radius:0 var(--r-md) var(--r-md) var(--r-md);padding:10px 12px;font-size:0.8125rem;color:#1a1a1a;line-height:1.6" id="paySuccessMsg"></div>
+    </div>
+    <a href="index.html" class="btn btn-ghost btn-sm" style="text-decoration:none">Powered by Storvix →</a>
+  </div>
+</div>
+
+<script type="module">
+import {
+  db, collection, query, where, getDocs, doc, updateDoc,
+  addDoc, serverTimestamp, limit,
+} from "./js/firebase-config.js";
+import { fmt, getParam, normalisePhone, isValidPhone, btnLoading, toast } from "./js/utils.js";
+
+let linkData = null;
+let seller   = null;
+const ref    = getParam("ref");
+
+async function init() {
+  if (!ref) { showInvalid("No link", "No payment reference found in the URL."); return; }
+
+  // Find the payment link by ref across all sellers
+  // First try to find via collectionGroup
+  try {
+    const q    = query(collection(db, "sellers"), limit(200));
+    const snap = await getDocs(q);
+    let foundLink = null; let foundSeller = null;
+
+    for (const sellerDoc of snap.docs) {
+      const linkQ    = query(collection(db, "sellers", sellerDoc.id, "paymentLinks"), where("ref", "==", ref), limit(1));
+      const linkSnap = await getDocs(linkQ);
+      if (!linkSnap.empty) {
+        foundLink   = { id: linkSnap.docs[0].id, ...linkSnap.docs[0].data() };
+        foundSeller = { id: sellerDoc.id, ...sellerDoc.data() };
+        break;
+      }
+    }
+
+    if (!foundLink || !foundSeller) { showInvalid("Link not found", "This payment link is invalid or has been removed."); return; }
+
+    // Check if expired or used
+    if (foundLink.oneTime && foundLink.used) { showInvalid("Link used", "This one-time payment link has already been used."); return; }
+    if (foundLink.expiry && foundLink.expiry.toDate() < new Date()) { showInvalid("Link expired", "This payment link has expired."); return; }
+
+    linkData = foundLink;
+    seller   = foundSeller;
+    renderPayPage();
+  } catch (err) {
+    showInvalid("Error", "Could not load payment details. Please try again.");
+    console.error(err);
+  }
+}
+
+function renderPayPage() {
+  document.title = `Pay ${seller.storeName} — Storvix`;
+
+  // Logo
+  const logoEl = document.getElementById("payLogo");
+  if (seller.logoUrl) logoEl.innerHTML = `<img src="${seller.logoUrl}" alt="${seller.storeName}">`;
+  else logoEl.textContent = seller.storeName?.[0] || "S";
+  if (seller.accentColour) logoEl.style.background = seller.accentColour;
+
+  document.getElementById("payStoreName").textContent = seller.storeName;
+  document.getElementById("payAmount").textContent    = Number(linkData.amount).toLocaleString("en-NG");
+  document.getElementById("payDesc").textContent      = linkData.description || "Payment";
+
+  document.getElementById("payLoading").style.display = "none";
+  document.getElementById("payContent").style.display = "block";
+}
+
+function showInvalid(title, msg) {
+  document.getElementById("payLoading").style.display  = "none";
+  document.getElementById("payInvalid").style.display  = "block";
+  document.getElementById("payInvalidTitle").textContent = title;
+  document.getElementById("payInvalidMsg").textContent  = msg;
+}
+
+window.initiatePayment = function () {
+  const name  = document.getElementById("payBuyerName").value.trim();
+  const phone = document.getElementById("payBuyerPhone").value.trim();
+  const email = document.getElementById("payBuyerEmail").value.trim();
+  const btn   = document.getElementById("payBtn");
+
+  if (!name)  { toast("Enter your name", "error"); return; }
+  if (!phone || !isValidPhone(phone)) { toast("Enter a valid WhatsApp number", "error"); return; }
+
+  btnLoading(btn, true, "Pay Now");
+
+  const total  = linkData.amount + 100; // ₦100 Storvix fee
+  const paystackPK = "pk_live_51a8f2a4d502029c54e9141167aff10daf1e384b";
+
+  const handler = window.PaystackPop?.setup({
+    key:      paystackPK,
+    email:    email || `${phone.replace(/\D/g,"")}@storvix.ng`,
+    amount:   Math.round(total * 100),
+    currency: "NGN",
+    ref:      `PAYLINK-${ref}-${Date.now()}`,
+    metadata: {
+      type:       "paymentLink",
+      sellerId:   seller.id,
+      linkId:     linkData.id,
+      buyerName:  name,
+      buyerPhone: normalisePhone(phone),
+    },
+    callback: async (response) => {
+      // Mark link as used (webhook also handles this)
+      if (linkData.oneTime) {
+        await updateDoc(doc(db, "sellers", seller.id, "paymentLinks", linkData.id), { used: true }).catch(() => {});
+      }
+      showSuccess(name, fmt(total));
+      btnLoading(btn, false, "Pay Now");
+    },
+    onClose: () => {
+      toast("Payment cancelled", "warn");
+      btnLoading(btn, false, "Pay Now");
+    },
+  });
+  handler?.openIframe();
+};
+
+function showSuccess(buyerName, amount) {
+  document.getElementById("payContent").style.display = "none";
+  const success = document.getElementById("paySuccess");
+  success.classList.add("show");
+  document.getElementById("paySuccessMsg").innerHTML =
+    `Payment Received! 🎉<br><br>Hi ${buyerName}, your payment of <strong>${amount}</strong> to <strong>${seller.storeName}</strong> was successful.<br><br>📋 For: ${linkData.description || "Payment"}<br><br>Thank you!`;
+}
+
+init();
+</script>
+</body>
+</html>

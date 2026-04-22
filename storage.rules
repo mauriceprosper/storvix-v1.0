@@ -1,0 +1,9 @@
+// STORVIX - Firebase Storage Security Rules
+// Last updated: April 2026
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // TODO: Rules will be written here
+  }
+}

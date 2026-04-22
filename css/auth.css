@@ -1,0 +1,179 @@
+/* ============================================================
+   STORVIX — Auth Page Styles (auth.html)
+   Split layout: left brand panel + right form
+   ============================================================ */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ── Left Panel ──────────────────────────────────────────────*/
+.auth-left {
+  width: 440px;
+  flex-shrink: 0;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-left::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(27,110,245,0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 20%, rgba(27,110,245,0.10) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.auth-left-content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  margin-bottom: auto;
+}
+.auth-brand-mark {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.auth-brand-mark img { width: 22px; height: 22px; object-fit: contain; }
+.auth-brand-name { font-size: 1.125rem; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+
+.auth-copy { margin-bottom: 48px; }
+.auth-copy h2 {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+.auth-copy h2 em { font-style: italic; color: var(--blue-mid); }
+.auth-copy p { font-size: 0.9375rem; color: #888; line-height: 1.7; }
+
+.auth-stats {
+  display: flex;
+  gap: 28px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.auth-stat .num {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--blue-mid);
+  line-height: 1;
+}
+.auth-stat .lbl {
+  font-size: 0.75rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 3px;
+}
+
+/* ── Right Panel (Form) ──────────────────────────────────────*/
+.auth-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  overflow-y: auto;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 420px;
+  animation: fadeUp 0.4s ease;
+}
+
+/* ── Tab Toggle ──────────────────────────────────────────────*/
+.auth-tabs {
+  display: flex;
+  background: var(--card);
+  border-radius: var(--r-lg);
+  padding: 4px;
+  margin-bottom: 28px;
+}
+.auth-tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: var(--font-body);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.auth-tab.active {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Form Panel ──────────────────────────────────────────────*/
+.auth-panel { display: none; }
+.auth-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+.auth-panel-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+.auth-panel-sub   { font-size: 0.875rem; color: var(--muted); margin-bottom: 24px; }
+
+/* Google Button */
+.btn-google {
+  width: 100%;
+  padding: 11px;
+  background: var(--white);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: var(--font-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  margin-bottom: 18px;
+}
+.btn-google:hover { background: var(--card); border-color: rgba(0,0,0,0.18); }
+.btn-google img   { width: 18px; height: 18px; }
+
+/* Form spacing */
+.auth-form .form-group { margin-bottom: 14px; }
+.auth-form .btn-block  { margin-top: 6px; }
+
+.forgot-link {
+  font-size: 0.8125rem;
+  color: var(--blue);
+  float: right;
+  margin-top: -2px;
+}
+
+.auth-terms {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 14px;
+  line-height: 1.6;
+}
+.auth-terms a { color: var(--blue); }
+
+/* ── Mobile ──────────────────────────────────────────────────*/
+@media (max-width: 900px) {
+  .auth-left { display: none; }
+  .auth-right { padding: 32px 20px; }
+}

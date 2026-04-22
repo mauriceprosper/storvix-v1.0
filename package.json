@@ -1,21 +1,21 @@
 {
-  "name": "storvix-functions",
+  "name": "storvix",
   "version": "1.0.0",
-  "description": "Storvix Firebase Cloud Functions",
-  "main": "index.js",
-  "engines": {
-    "node": "20"
-  },
+  "description": "Storvix - Nigerian e-commerce platform for product brands",
+  "main": "server.js",
   "scripts": {
-    "serve": "firebase emulators:start --only functions",
-    "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "start":           "node server.js",
+    "dev":             "firebase emulators:start",
+    "deploy":          "firebase deploy",
+    "deploy:functions":"firebase deploy --only functions",
+    "deploy:hosting":  "firebase deploy --only hosting",
+    "deploy:rules":    "firebase deploy --only firestore:rules,storage:rules"
   },
   "dependencies": {
-    "firebase-admin": "^12.3.0",
-    "firebase-functions": "^6.0.0",
-    "axios": "^1.7.2",
-    "crypto": "^1.0.1"
+    "express": "^4.19.2"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": "20"
+  }
 }
